@@ -101,31 +101,38 @@ func upsertMenusAndApis(db *gorm.DB, p Plugin, attachSuper bool) error {
 	}
 
 	// ----- Menus（递归 upsert 整棵树，按 name 幂等）-----
-	for _, m := range p.Menus() {
+	menus := p.Menus()
+	for _, m := range menus {
 		if err := upsertMenuTree(db, &m, 0, attachSuper); err != nil {
 			return err
 		}
 	}
 
-	// ----- APIs: 从插件菜单 api_rules 提取并写入 Casbin（兼容旧 Apis() 方法）-----
-	// 1) 从插件菜单提取 API 规则
-	for _, m := range p.Menus() {
-		if m.ApiRules == "" {
-			continue
-		}
-		var rules []system.ApiRule
-		if err := json.Unmarshal([]byte(m.ApiRules), &rules); err != nil {
-			continue
-		}
-		for _, r := range rules {
-			if attachSuper && superRoleID > 0 && m.SystemType == enum.SystemTypePlatform {
-				if _, err := casbin.AddPolicy(superRoleID, r.Path, r.Method); err != nil {
-					return err
-				}
-			}
+	if superRoleID == 0 {
+		return nil
+	}
+	var rules []system.ApiRule
+	collectPlatformAPIRules(menus, &rules)
+	for _, r := range rules {
+		if _, err := casbin.AddPolicy(superRoleID, r.Path, r.Method); err != nil {
+			return err
 		}
 	}
 	return nil
+}
+
+// collectPlatformAPIRules 逐节点判断系统类型，只收集平台菜单和按钮的 API 权限。
+func collectPlatformAPIRules(menus []system.SysMenu, out *[]system.ApiRule) {
+	for i := range menus {
+		m := &menus[i]
+		if m.SystemType == enum.SystemTypePlatform && m.ApiRules != "" {
+			var rules []system.ApiRule
+			if err := json.Unmarshal([]byte(m.ApiRules), &rules); err == nil {
+				*out = append(*out, rules...)
+			}
+		}
+		collectPlatformAPIRules(m.Children, out)
+	}
 }
 
 // upsertMenuTree 递归创建 / 更新单棵菜单子树
@@ -163,9 +170,9 @@ func upsertMenuTree(db *gorm.DB, m *system.SysMenu, parentID uint, attachSuper b
 		}
 	}
 
-	// 递归处理子节点（catalog 的 menu 子节点，menu 的 button 子节点）
-	for i := range children {
-		if err := upsertMenuTree(db, &children[i], exist.ID, attachSuper); err != nil {
+	// 使用节点副本，避免清空插件原始菜单树中的 Children。
+	for _, child := range children {
+		if err := upsertMenuTree(db, &child, exist.ID, attachSuper); err != nil {
 			return err
 		}
 	}
