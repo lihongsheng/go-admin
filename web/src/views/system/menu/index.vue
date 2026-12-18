@@ -82,7 +82,7 @@
         <el-form-item v-if="form.type !== 'button'" label="组件">
           <div style="display:flex;gap:6px;width:100%">
             <el-tree-select v-model="form.component" :data="componentTreeData"
-                            filterable clearable placeholder="选择组件"
+                            filterable clearable placeholder="从 views 或 plugin 选择组件"
                             :props="{ label: 'label', children: 'children' }"
                             :filter-node-method="filterComponentNode"
                             class="component-tree-select" style="flex:1" />
@@ -166,6 +166,7 @@ import {
 } from '@element-plus/icons-vue'
 import { menuTree, menuCreate, menuUpdate, menuDelete } from '@/api/system'
 import { systemTypes } from '@/api/base'
+import { buildComponentTree } from '@/router/menuComponents'
 
 // 图标名(kebab) → 图标组件映射
 const iconMap = {
@@ -191,62 +192,7 @@ const iconMap = {
   van: Van, 'video-camera': VideoCamera, warning: Warning
 }
 
-// ── 可用组件路径（自动扫描 src/views 目录，go-vue-admin 风格）──
-const viewModules = import.meta.glob('../../**/*.vue')
-const componentOptions = Object.keys(viewModules)
-  .filter(p => !p.includes('/layout/'))       // 排除 layout 组件（非页面）
-  .map(p => {
-    // 去除所有 ../ 前缀，再去除 .vue 后缀
-    return p.replace(/^(\.\.\/)+/, '').replace(/\.vue$/, '')
-  })
-  .filter(p => p && !p.includes('..'))         // 最终兜底：排除仍含 .. 的非法路径
-  .sort()
-
-// 构建 el-tree-select 树数据：目录可展开，文件可选
-const componentTreeData = computed(() => {
-  const root = { label: 'views', children: [] }
-
-  for (const path of componentOptions) {
-    const parts = path.split('/')
-    let node = root
-    for (let i = 0; i < parts.length; i++) {
-      const isLast = i === parts.length - 1
-      let child = node.children.find(c => c.label === parts[i])
-      if (!child) {
-        child = { label: parts[i] }
-        if (isLast) {
-          child.value = path  // 叶子节点：可选中
-        } else {
-          child.children = []  // 目录节点：可展开
-        }
-        node.children.push(child)
-      } else if (isLast) {
-        // 同名文件已作为目录存在（如 views/plugin 是目录，但也可有 views/plugin 文件）
-        // 不过正常文件系统不会出现，保留目录优先
-        if (!child.children) child.children = []
-      }
-      node = child
-    }
-  }
-
-  // 递归清理空 children 的目录节点（避免 el-tree-select 显示 ... 占位符）
-  function clean(node) {
-    if (node.children) {
-      node.children = node.children.filter(c => {
-        if (c.children && c.children.length === 0) return false
-        return true
-      })
-      if (node.children.length === 0) delete node.children
-      else node.children.forEach(clean)
-    }
-  }
-  clean(root)
-
-  return [
-    { label: 'Layout', value: 'Layout' },
-    root
-  ]
-})
+const componentTreeData = buildComponentTree()
 
 // 树节点筛选：匹配标签或值中包含输入文本的节点（目录和文件都匹配）
 function filterComponentNode(value, data) {

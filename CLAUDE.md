@@ -182,10 +182,6 @@ web/src/
 │   ├── login/       #   登录页
 │   ├── dashboard/   #   仪表盘
 │   ├── system/      #   系统管理（用户/角色/菜单）
-│   ├── plugin/      #   插件中心
-│   │   ├── list/    #     已装插件列表
-│   │   ├── mch/     #     商户管理（view + form）
-│   │   └── example/ #     示例插件页面
 │   ├── install/     #   安装向导
 │   └── error/       #   404
 ├── store/modules/   # Pinia 状态管理
@@ -194,7 +190,9 @@ web/src/
 ├── router/          # Vue Router 配置
 ├── plugin/          # 前端插件系统
 │   ├── index.js     #   自动扫描 src/plugin/*/index.js，调用 install(app, ctx)
-│   └── example/     #   示例前端插件
+│   ├── list/        #   已装插件列表
+│   ├── mch/         #   商户管理（view + form）
+│   └── example/     #   示例插件入口和页面
 ├── directive/       # 自定义指令
 │   └── permission/  #   v-permission 按钮权限控制（对比 store 中的 btns 数组）
 ├── composables/     # 组合式函数
@@ -237,6 +235,7 @@ web/src/
 **前端插件：**
 - 在 `src/plugin/<name>/index.js` 导出 `install(app, ctx)` 函数
 - `src/plugin/index.js` 通过 `import.meta.glob` 自动扫描加载
+- 插件页面放在 `src/plugin/<name>/` 下。菜单选择器和动态路由通过 `src/router/menuComponents.js` 共同扫描 `src/views` 和 `src/plugin`，插件组件路径保留 `plugin/` 前缀。
 
 ### 路由与中间件链
 

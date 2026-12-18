@@ -26,9 +26,12 @@ server/   Go 后端
 web/      Vue 前端
   src/views/install  三步安装向导
   src/views/system   系统管理页面
-  src/views/plugin   插件视图
-  src/plugin         前端插件目录（自动 import）
+  src/plugin         插件入口和插件视图
 ```
+
+新增或编辑菜单时，组件选择器会列出 `web/src/views` 和 `web/src/plugin` 下的 Vue 文件。
+例如，`views/system/user/index.vue` 保存为 `system/user/index`，
+`plugin/mch/view/index.vue` 保存为 `plugin/mch/view/index`。已有菜单无需修改。
 
 ## 运行
 
