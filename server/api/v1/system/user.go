@@ -1,9 +1,11 @@
 package system
 
 import (
-	modelSys "github.com/lihongsheng/go-admin/server/model/system"
 	dtoSys "github.com/lihongsheng/go-admin/server/dto/system"
+	"github.com/lihongsheng/go-admin/server/enum"
+	modelSys "github.com/lihongsheng/go-admin/server/model/system"
 	serviceSys "github.com/lihongsheng/go-admin/server/service/system"
+	"github.com/lihongsheng/go-admin/server/utils/jwt"
 	"github.com/lihongsheng/go-admin/server/utils/response"
 
 	"github.com/gin-gonic/gin"
@@ -30,7 +32,22 @@ func UserCreate(c *gin.Context) {
 		response.Fail(c, err.Error())
 		return
 	}
-	usr, err := serviceSys.DefaultUser.Create(req)
+	u, err := jwt.GetUser(c.Request.Context())
+	if err != nil {
+		response.FailHTTP(c, 401, response.CodeUnauthorized, err.Error())
+		return
+	}
+	mchID := u.MchID
+	sysType := u.SystemType
+	if u.SystemType == enum.SystemTypePlatform {
+		if req.MchID > 0 {
+			mchID = req.MchID
+		}
+		if req.SystemType > 0 {
+			sysType = req.SystemType
+		}
+	}
+	usr, err := serviceSys.DefaultUser.Create(req, mchID, sysType)
 	if err != nil {
 		response.Fail(c, err.Error())
 		return
@@ -53,7 +70,16 @@ func UserUpdate(c *gin.Context) {
 		response.Fail(c, "invalid body")
 		return
 	}
-	if err := serviceSys.DefaultUser.Update(req); err != nil {
+	u, err := jwt.GetUser(c.Request.Context())
+	if err != nil {
+		response.FailHTTP(c, 401, response.CodeUnauthorized, err.Error())
+		return
+	}
+	mchID := u.MchID
+	if u.SystemType == enum.SystemTypePlatform && req.MchID > 0 {
+		mchID = req.MchID
+	}
+	if err := serviceSys.DefaultUser.Update(req, mchID); err != nil {
 		response.Fail(c, err.Error())
 		return
 	}
@@ -89,6 +115,8 @@ func UserDelete(c *gin.Context) {
 // @Param        size     query     int     false  "每页条数"
 // @Success      200      {object}  response.Body{data=dtoSys.UserListResp}
 // @Security     BearerAuth
+// @Param        system_type  query  int  false  "系统类型（0 平台，1 商户，2 代理）"
+// @Param        mch_id       query  int  false  "商户 ID"
 // @Router       /api/v1/system/user/list [get]
 func UserList(c *gin.Context) {
 	var req dtoSys.UserListReq
@@ -96,7 +124,24 @@ func UserList(c *gin.Context) {
 		response.Fail(c, err.Error())
 		return
 	}
-	resp, err := serviceSys.DefaultUser.List(req)
+	u, err := jwt.GetUser(c.Request.Context())
+	if err != nil {
+		response.FailHTTP(c, 401, response.CodeUnauthorized, err.Error())
+		return
+	}
+	mchID := u.MchID
+	sysType := int(u.SystemType)
+	if u.SystemType == enum.SystemTypePlatform {
+		if req.MchID > 0 {
+			mchID = req.MchID
+		}
+		if req.SystemType > 0 {
+			sysType = req.SystemType
+		} else {
+			sysType = 0
+		}
+	}
+	resp, err := serviceSys.DefaultUser.List(req, mchID, sysType)
 	if err != nil {
 		response.Fail(c, err.Error())
 		return

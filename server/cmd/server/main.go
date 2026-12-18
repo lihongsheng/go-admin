@@ -31,11 +31,12 @@ func main() {
 	cfgPath := flag.String("c", "config/config.yaml", "config file path")
 	flag.Parse()
 
-	cfg, err := config.Load(*cfgPath)
+	cfg, v, err := config.Load(*cfgPath)
 	if err != nil {
 		stdlog.Fatalf("load config: %v", err)
 	}
 	global.Cfg = cfg
+	global.Viper = v
 
 	// 根据配置文件端口动态设置 swagger host
 	// docs.SwaggerInfo.Host = fmt.Sprintf("localhost:%d", cfg.App.Port)

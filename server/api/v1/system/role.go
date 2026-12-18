@@ -1,9 +1,11 @@
 package system
 
 import (
-	modelSys "github.com/lihongsheng/go-admin/server/model/system"
 	dtoSys "github.com/lihongsheng/go-admin/server/dto/system"
+	"github.com/lihongsheng/go-admin/server/enum"
+	modelSys "github.com/lihongsheng/go-admin/server/model/system"
 	serviceSys "github.com/lihongsheng/go-admin/server/service/system"
+	"github.com/lihongsheng/go-admin/server/utils/jwt"
 	"github.com/lihongsheng/go-admin/server/utils/response"
 
 	"github.com/gin-gonic/gin"
@@ -31,7 +33,22 @@ func RoleCreate(c *gin.Context) {
 		response.Fail(c, err.Error())
 		return
 	}
-	r, err := serviceSys.DefaultRole.Create(req)
+	u, err := jwt.GetUser(c.Request.Context())
+	if err != nil {
+		response.FailHTTP(c, 401, response.CodeUnauthorized, err.Error())
+		return
+	}
+	mchID := u.MchID
+	sysType := u.SystemType
+	if u.SystemType == enum.SystemTypePlatform {
+		if req.MchID > 0 {
+			mchID = req.MchID
+		}
+		if req.SystemType > 0 {
+			sysType = req.SystemType
+		}
+	}
+	r, err := serviceSys.DefaultRole.Create(req, mchID, sysType)
 	if err != nil {
 		response.Fail(c, err.Error())
 		return
@@ -87,10 +104,23 @@ func RoleDelete(c *gin.Context) {
 // @Produce      json
 // @Success      200  {object}  response.Body{data=dtoSys.RoleListResp}
 // @Security     BearerAuth
+// @Param        system_type  query  int  false  "系统类型（0 平台，1 商户，2 代理）"
+// @Param        mch_id       query  int  false  "商户 ID"
 // @Router       /api/v1/system/role/list [get]
 func RoleList(c *gin.Context) {
+	u, err := jwt.GetUser(c.Request.Context())
+	if err != nil {
+		response.FailHTTP(c, 401, response.CodeUnauthorized, err.Error())
+		return
+	}
 	var req dtoSys.RoleListReq
 	_ = c.ShouldBindQuery(&req)
+	if req.SystemType == 0 {
+		req.SystemType = int(u.SystemType)
+	}
+	if req.MchID == 0 {
+		req.MchID = u.MchID
+	}
 	resp, err := serviceSys.DefaultRole.List(req)
 	if err != nil {
 		response.Fail(c, err.Error())

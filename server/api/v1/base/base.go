@@ -3,6 +3,7 @@ package base
 
 import (
 	dtoBase "github.com/lihongsheng/go-admin/server/dto/base"
+	"github.com/lihongsheng/go-admin/server/enum"
 	modelSys "github.com/lihongsheng/go-admin/server/model/system"
 	serviceBase "github.com/lihongsheng/go-admin/server/service/base"
 	serviceSys "github.com/lihongsheng/go-admin/server/service/system"
@@ -101,10 +102,21 @@ func Menu(c *gin.Context) {
 		response.FailHTTP(c, 401, response.CodeUnauthorized, err.Error())
 		return
 	}
-	menus, err := serviceSys.DefaultMenu.UserTree(user.ID)
+	menus, err := serviceSys.DefaultMenu.UserTree(user.ID, user.SystemType)
 	if err != nil {
 		response.Fail(c, err.Error())
 		return
 	}
 	response.OK(c, gin.H{"menus": menus})
+}
+
+// GetSystemTypeInfo 获取系统类型列表
+// @Summary      获取系统类型列表
+// @Tags         基础接口
+// @Produce      json
+// @Success      200  {object}  response.Body{data=[]enum.SystemTypeInfo}
+// @Security     BearerAuth
+// @Router       /api/v1/base/system/types [get]
+func GetSystemTypeInfo(c *gin.Context) {
+	response.OK(c, enum.GetAllSystemTypeInfo())
 }

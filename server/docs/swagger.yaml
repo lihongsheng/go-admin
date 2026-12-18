@@ -15,6 +15,32 @@ definitions:
     x-enum-varnames:
     - MchStatusDisabled
     - MchStatusEnabled
+  enum.SystemType:
+    enum:
+    - 0
+    - 1
+    - 2
+    format: int32
+    type: integer
+    x-enum-comments:
+      SystemTypeMch: 商户
+      SystemTypePlatform: 平台
+      SystemTypeProxy: 代理
+    x-enum-descriptions:
+    - 平台
+    - 商户
+    - 代理
+    x-enum-varnames:
+    - SystemTypePlatform
+    - SystemTypeMch
+    - SystemTypeProxy
+  enum.SystemTypeInfo:
+    properties:
+      name:
+        type: string
+      system_type:
+        $ref: '#/definitions/enum.SystemType'
+    type: object
   github_com_lihongsheng_go-admin_server_dto_base.CaptchaResp:
     properties:
       captcha_b64:
@@ -96,6 +122,8 @@ definitions:
         type: string
       sort:
         type: integer
+      system_type:
+        $ref: '#/definitions/enum.SystemType'
       title:
         type: string
       type:
@@ -135,6 +163,8 @@ definitions:
         type: string
       sort:
         type: integer
+      system_type:
+        $ref: '#/definitions/enum.SystemType'
       title:
         type: string
       type:
@@ -150,6 +180,8 @@ definitions:
         items:
           type: integer
         type: array
+      system_type:
+        $ref: '#/definitions/enum.SystemType'
     type: object
   github_com_lihongsheng_go-admin_server_dto_system.RoleAuthReq:
     properties:
@@ -170,12 +202,16 @@ definitions:
     properties:
       default_router:
         type: string
+      mch_id:
+        type: integer
       name:
         type: string
       remark:
         type: string
       status:
         type: integer
+      system_type:
+        $ref: '#/definitions/enum.SystemType'
     required:
     - name
     type: object
@@ -213,6 +249,8 @@ definitions:
     properties:
       email:
         type: string
+      mch_id:
+        type: integer
       nickname:
         type: string
       password:
@@ -225,6 +263,8 @@ definitions:
         type: array
       status:
         type: integer
+      system_type:
+        $ref: '#/definitions/enum.SystemType'
       username:
         type: string
     required:
@@ -248,6 +288,8 @@ definitions:
         type: string
       id:
         type: integer
+      mch_id:
+        type: integer
       nickname:
         type: string
       password:
@@ -261,6 +303,8 @@ definitions:
         type: array
       status:
         type: integer
+      system_type:
+        $ref: '#/definitions/enum.SystemType'
     required:
     - id
     type: object
@@ -341,6 +385,10 @@ definitions:
       sort:
         description: 排序序号
         type: integer
+      system_type:
+        allOf:
+        - $ref: '#/definitions/enum.SystemType'
+        description: 商户ID, 平台默认为0
       title:
         description: 显示标题
         type: string
@@ -359,6 +407,9 @@ definitions:
         type: string
       id:
         type: integer
+      mch_id:
+        description: 商户ID, 平台默认为0
+        type: integer
       menus:
         items:
           $ref: '#/definitions/github_com_lihongsheng_go-admin_server_model_system.SysMenu'
@@ -369,6 +420,10 @@ definitions:
         type: string
       status:
         type: integer
+      system_type:
+        allOf:
+        - $ref: '#/definitions/enum.SystemType'
+        description: 商户ID, 平台默认为0
       updated_at:
         type: string
     type: object
@@ -382,6 +437,9 @@ definitions:
         type: string
       id:
         type: integer
+      mch_id:
+        description: 商户ID, 平台默认为0
+        type: integer
       nickname:
         type: string
       phone:
@@ -393,6 +451,10 @@ definitions:
       status:
         description: 1启用 0禁用
         type: integer
+      system_type:
+        allOf:
+        - $ref: '#/definitions/enum.SystemType'
+        description: 商户ID, 平台默认为0
       updated_at:
         type: string
       username:
@@ -519,6 +581,27 @@ paths:
       security:
       - BearerAuth: []
       summary: 获取当前用户菜单树
+      tags:
+      - 基础接口
+  /api/v1/base/system/types:
+    get:
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_lihongsheng_go-admin_server_utils_response.Body'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/enum.SystemTypeInfo'
+                  type: array
+              type: object
+      security:
+      - BearerAuth: []
+      summary: 获取系统类型列表
       tags:
       - 基础接口
   /api/v1/base/upload:
@@ -766,6 +849,11 @@ paths:
       - 菜单管理
   /api/v1/system/menu/tree:
     get:
+      parameters:
+      - description: 系统类型（0 平台，1 商户，2 代理）
+        in: query
+        name: system_type
+        type: integer
       produces:
       - application/json
       responses:
@@ -780,7 +868,7 @@ paths:
               type: object
       security:
       - BearerAuth: []
-      summary: 获取全量菜单树
+      summary: 获取指定系统类型的菜单树
       tags:
       - 菜单管理
   /api/v1/system/role:
@@ -931,6 +1019,15 @@ paths:
       - 角色管理
   /api/v1/system/role/list:
     get:
+      parameters:
+      - description: 系统类型（0 平台，1 商户，2 代理）
+        in: query
+        name: system_type
+        type: integer
+      - description: 商户 ID
+        in: query
+        name: mch_id
+        type: integer
       produces:
       - application/json
       responses:
@@ -1032,6 +1129,14 @@ paths:
       - description: 每页条数
         in: query
         name: size
+        type: integer
+      - description: 系统类型（0 平台，1 商户，2 代理）
+        in: query
+        name: system_type
+        type: integer
+      - description: 商户 ID
+        in: query
+        name: mch_id
         type: integer
       produces:
       - application/json

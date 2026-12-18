@@ -10,7 +10,7 @@ db:
     port: 3306
     username: root
     password: code_101
-    database: go_admin
+    database: go_mch_admin
     path: ""
     charset: utf8mb4
     max_idle: 0

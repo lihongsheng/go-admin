@@ -204,6 +204,45 @@ const docTemplate = `{
                 }
             }
         },
+        "/api/v1/base/system/types": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "基础接口"
+                ],
+                "summary": "获取系统类型列表",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/github_com_lihongsheng_go-admin_server_utils_response.Body"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/definitions/enum.SystemTypeInfo"
+                                            }
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                }
+            }
+        },
         "/api/v1/base/upload": {
             "post": {
                 "security": [
@@ -600,7 +639,15 @@ const docTemplate = `{
                 "tags": [
                     "菜单管理"
                 ],
-                "summary": "获取全量菜单树",
+                "summary": "获取指定系统类型的菜单树",
+                "parameters": [
+                    {
+                        "type": "integer",
+                        "description": "系统类型（0 平台，1 商户，2 代理）",
+                        "name": "system_type",
+                        "in": "query"
+                    }
+                ],
                 "responses": {
                     "200": {
                         "description": "OK",
@@ -839,6 +886,20 @@ const docTemplate = `{
                     "角色管理"
                 ],
                 "summary": "角色列表",
+                "parameters": [
+                    {
+                        "type": "integer",
+                        "description": "系统类型（0 平台，1 商户，2 代理）",
+                        "name": "system_type",
+                        "in": "query"
+                    },
+                    {
+                        "type": "integer",
+                        "description": "商户 ID",
+                        "name": "mch_id",
+                        "in": "query"
+                    }
+                ],
                 "responses": {
                     "200": {
                         "description": "OK",
@@ -1057,6 +1118,18 @@ const docTemplate = `{
                         "description": "每页条数",
                         "name": "size",
                         "in": "query"
+                    },
+                    {
+                        "type": "integer",
+                        "description": "系统类型（0 平台，1 商户，2 代理）",
+                        "name": "system_type",
+                        "in": "query"
+                    },
+                    {
+                        "type": "integer",
+                        "description": "商户 ID",
+                        "name": "mch_id",
+                        "in": "query"
                     }
                 ],
                 "responses": {
@@ -1135,6 +1208,41 @@ const docTemplate = `{
                 "MchStatusDisabled",
                 "MchStatusEnabled"
             ]
+        },
+        "enum.SystemType": {
+            "type": "integer",
+            "format": "int32",
+            "enum": [
+                0,
+                1,
+                2
+            ],
+            "x-enum-comments": {
+                "SystemTypeMch": "商户",
+                "SystemTypePlatform": "平台",
+                "SystemTypeProxy": "代理"
+            },
+            "x-enum-descriptions": [
+                "平台",
+                "商户",
+                "代理"
+            ],
+            "x-enum-varnames": [
+                "SystemTypePlatform",
+                "SystemTypeMch",
+                "SystemTypeProxy"
+            ]
+        },
+        "enum.SystemTypeInfo": {
+            "type": "object",
+            "properties": {
+                "name": {
+                    "type": "string"
+                },
+                "system_type": {
+                    "$ref": "#/definitions/enum.SystemType"
+                }
+            }
         },
         "github_com_lihongsheng_go-admin_server_dto_base.CaptchaResp": {
             "type": "object",
@@ -1257,6 +1365,9 @@ const docTemplate = `{
                 "sort": {
                     "type": "integer"
                 },
+                "system_type": {
+                    "$ref": "#/definitions/enum.SystemType"
+                },
                 "title": {
                     "type": "string"
                 },
@@ -1319,6 +1430,9 @@ const docTemplate = `{
                 "sort": {
                     "type": "integer"
                 },
+                "system_type": {
+                    "$ref": "#/definitions/enum.SystemType"
+                },
                 "title": {
                     "type": "string"
                 },
@@ -1338,6 +1452,9 @@ const docTemplate = `{
                     "items": {
                         "type": "integer"
                     }
+                },
+                "system_type": {
+                    "$ref": "#/definitions/enum.SystemType"
                 }
             }
         },
@@ -1373,6 +1490,9 @@ const docTemplate = `{
                 "default_router": {
                     "type": "string"
                 },
+                "mch_id": {
+                    "type": "integer"
+                },
                 "name": {
                     "type": "string"
                 },
@@ -1381,6 +1501,9 @@ const docTemplate = `{
                 },
                 "status": {
                     "type": "integer"
+                },
+                "system_type": {
+                    "$ref": "#/definitions/enum.SystemType"
                 }
             }
         },
@@ -1440,6 +1563,9 @@ const docTemplate = `{
                 "email": {
                     "type": "string"
                 },
+                "mch_id": {
+                    "type": "integer"
+                },
                 "nickname": {
                     "type": "string"
                 },
@@ -1457,6 +1583,9 @@ const docTemplate = `{
                 },
                 "status": {
                     "type": "integer"
+                },
+                "system_type": {
+                    "$ref": "#/definitions/enum.SystemType"
                 },
                 "username": {
                     "type": "string"
@@ -1492,6 +1621,9 @@ const docTemplate = `{
                 "id": {
                     "type": "integer"
                 },
+                "mch_id": {
+                    "type": "integer"
+                },
                 "nickname": {
                     "type": "string"
                 },
@@ -1510,6 +1642,9 @@ const docTemplate = `{
                 },
                 "status": {
                     "type": "integer"
+                },
+                "system_type": {
+                    "$ref": "#/definitions/enum.SystemType"
                 }
             }
         },
@@ -1619,6 +1754,14 @@ const docTemplate = `{
                     "description": "排序序号",
                     "type": "integer"
                 },
+                "system_type": {
+                    "description": "商户ID, 平台默认为0",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/enum.SystemType"
+                        }
+                    ]
+                },
                 "title": {
                     "description": "显示标题",
                     "type": "string"
@@ -1645,6 +1788,10 @@ const docTemplate = `{
                 "id": {
                     "type": "integer"
                 },
+                "mch_id": {
+                    "description": "商户ID, 平台默认为0",
+                    "type": "integer"
+                },
                 "menus": {
                     "type": "array",
                     "items": {
@@ -1659,6 +1806,14 @@ const docTemplate = `{
                 },
                 "status": {
                     "type": "integer"
+                },
+                "system_type": {
+                    "description": "商户ID, 平台默认为0",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/enum.SystemType"
+                        }
+                    ]
                 },
                 "updated_at": {
                     "type": "string"
@@ -1680,6 +1835,10 @@ const docTemplate = `{
                 "id": {
                     "type": "integer"
                 },
+                "mch_id": {
+                    "description": "商户ID, 平台默认为0",
+                    "type": "integer"
+                },
                 "nickname": {
                     "type": "string"
                 },
@@ -1695,6 +1854,14 @@ const docTemplate = `{
                 "status": {
                     "description": "1启用 0禁用",
                     "type": "integer"
+                },
+                "system_type": {
+                    "description": "商户ID, 平台默认为0",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/enum.SystemType"
+                        }
+                    ]
                 },
                 "updated_at": {
                     "type": "string"
