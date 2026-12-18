@@ -60,15 +60,54 @@
 - 配置项走 `global.Cfg`，不硬编码在业务代码中
 - 商户编号由 `genid` 自动生成（`"M" + GenDeviceID`），不手动拼接
 
-## Commands
+### 前端规范
+
+- 使用 Vue 3 Composition API（`<script setup>`），不用 Options API
+- 状态管理用 Pinia，不用 Vuex
+- API 调用统一走 `src/api/` 封装，不直接在组件中写 axios
+- 按钮权限用 `v-permission="'xxx:yyy'"` 指令，权限码由后端菜单 `type=button` 节点提供
+- 动态路由由 `permission store` 根据服务端菜单自动注册，不在 `router/index.js` 中硬编码业务路由
+- 前端插件放 `src/plugin/<name>/`，导出 `install(app, ctx)` 函数，由 `plugin/index.js` 自动扫描加载
+
+## 常用命令
+
+在项目根目录执行以下命令。后端使用 Go 1.25。
 
 ```bash
-# 启动后端服务
-cd server && go run cmd/server/main.go -c config/config.yaml
-
-# 启动前端开发服务
+# 启动后端和前端开发服务（分别在两个终端运行）
+make run
 cd web && npm run dev
+
+# 安装 Swag 并根据接口注解更新 server/docs/
+make swag
+make swagger
+
+# 使用 Docker Compose 启动 MySQL、后端和前端
+docker compose up --build
 ```
+
+## 启动流程
+
+```
+main.go
+ ├─ config.Load()              → global.Cfg + global.Viper
+ ├─ initialize.Logger()        → log.SetGlobal()
+ ├─ initialize.InitOpenTelemetry()
+ ├─ initialize.InitMetrics()
+ ├─ initialize.InitInstallService()   ← 不依赖 DB
+ ├─ initialize.GormConnect()          → global.DB（失败则进入安装模式）
+ │   └─ initialize.DetectInstalled()  → global.Installed
+ │   └─ initialize.SetupCasbin()
+ ├─ initialize.InitRedis()
+ ├─ initialize.InitCaptcha()
+ ├─ initialize.LoadPlugins()          → plugin.Register() → installer 注册
+ ├─ initialize.SyncOnBoot()           → AutoMigrate + upsert 菜单/API + SeedTable
+ ├─ initialize.InitDBServices()       → 装配所有 Service 单例（依赖 global.DB）
+ ├─ initialize.Router()               → Gin 路由 + 中间件
+ └─ server.NewApp().Run()          → 启动 HTTP 服务和定时任务
+```
+
+安装向导完成后，install service 回调 `InitDBServices()` 重新装配所有依赖 DB 的 Service。
 
 ## 架构
 
@@ -100,7 +139,7 @@ server/
 │   └── trace.go     #   OpenTelemetry trace 注入日志
 ├── router/          # 路由注册
 │   ├── system.go    #   /api/v1/system/*（需 JWTAuth + CasbinAuth）
-│   ├── plugin.go    #   /private/v1/plugin/* + 插件自身路由
+│   ├── plugin.go    #   /api/plugin/* + 插件自身路由
 │   └── install.go   #   /install/*（无鉴权）
 ├── initialize/      # 启动期初始化
 │   ├── service.go   #   依赖注入装配（核心：InitDBServices）
@@ -119,7 +158,7 @@ server/
 │   ├── plugin.go    #   Plugin 接口 + 注册中心 + 启动期同步
 │   └── example/     #   示例插件（Model/Service/Repo/Handler/菜单 一条龙）
 ├── config/          # 配置结构 + Viper 加载
-├── global/          # 全局变量（Cfg, DB, Installed）
+├── global/          # 全局变量（Cfg, Viper, DB, Redis, Installed）
 ├── utils/           # 工具包
 │   ├── casbin/      #   Casbin 封装 + Port 接口
 │   ├── jwt/         #   JWT 签发/解析（User 结构含 MchID + SystemType）
@@ -185,7 +224,8 @@ web/src/
 - `Name()` / `Version()` — 唯一标识
 - `Models()` — 参与 AutoMigrate 的 Model 列表
 - `Menus()` — 注入菜单树（含 catalog/menu/button；按 `Name` 幂等 upsert），API 规则通过 `ApiRules` 字段注入
-- `RegisterRoute(g *gin.Engine)` — 注册自身路由
+- `InitServices(ctx InitContext)` — 初始化插件服务
+- `RegisterRoute(g *gin.Engine, privatePlugin *gin.RouterGroup)` — 注册自身路由
 - `SeedTable(db)` — 首次安装时的种子数据（仅目标表为空时执行）
 
 **插件生命周期：**
@@ -205,13 +245,14 @@ Request → Recovery → OTel(可选) → Trace → Metrics(可选) → Cors →
         → InstallGuard → [业务路由]
 ```
 
-- `/health` — 健康检查，无中间件
+- `/health` — 健康检查
+- `/swagger/index.html` — Swagger UI，安装前也可访问
 - `/metrics` — Prometheus 指标端点，InstallGuard 之前
 - `/uploads/*` — 静态文件，长缓存
 - `/install/*` — 安装向导，无鉴权
 - `/api/v1/base/*` — 登录/验证码/上传，仅需 JWTAuth
 - `/api/v1/system/*` — 系统管理，需 JWTAuth + CasbinAuth
-- `/private/v1/plugin/*` — 插件列表，需 JWTAuth + CasbinAuth
+- `/api/plugin/*` — 插件列表，需 JWTAuth + CasbinAuth
 
 ### 可观测性
 
