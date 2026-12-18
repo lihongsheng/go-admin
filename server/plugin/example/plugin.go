@@ -30,7 +30,7 @@ func (p) Menus() []system.SysMenu {
 			Type:      system.MenuTypeMenu,
 			Path:      "/plugin/example",
 			Name:      "PluginExample",
-			Component: "plugin/example/index",
+			Component: "plugin/example/view/index",
 			Title:     "示例插件",
 			Icon:      "edit",
 			Sort:      91,

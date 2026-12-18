@@ -176,7 +176,7 @@ server/
 web/src/
 ├── api/             # API 请求封装
 │   ├── base.js      #   登录/验证码/用户信息/菜单/系统类型
-│   ├── system.js    #   用户/角色/菜单/商户/插件 API
+│   ├── system.js    #   用户/角色/菜单 API
 │   └── install.js   #   安装向导 API
 ├── views/           # 页面组件
 │   ├── login/       #   登录页
@@ -191,7 +191,7 @@ web/src/
 ├── plugin/          # 前端插件系统
 │   ├── index.js     #   自动扫描 src/plugin/*/index.js，调用 install(app, ctx)
 │   ├── list/        #   已装插件列表
-│   ├── mch/         #   商户管理（view + form）
+│   ├── mch/         #   商户管理（api、view、form、components）
 │   └── example/     #   示例插件入口和页面
 ├── directive/       # 自定义指令
 │   └── permission/  #   v-permission 按钮权限控制（对比 store 中的 btns 数组）
@@ -235,7 +235,7 @@ web/src/
 **前端插件：**
 - 在 `src/plugin/<name>/index.js` 导出 `install(app, ctx)` 函数
 - `src/plugin/index.js` 通过 `import.meta.glob` 自动扫描加载
-- 插件页面放在 `src/plugin/<name>/` 下。菜单选择器和动态路由通过 `src/router/menuComponents.js` 共同扫描 `src/views` 和 `src/plugin`，插件组件路径保留 `plugin/` 前缀。
+- 插件页面放在 `src/plugin/<name>/view/` 下，同级的 `api/`、`form/`、`components/` 分别管理请求、表单和可复用组件。菜单选择器和动态路由共同扫描 `src/views` 和 `src/plugin/*/view`，插件组件路径保留 `plugin/` 前缀。
 
 ### 路由与中间件链
 

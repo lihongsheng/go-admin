@@ -101,11 +101,7 @@
             </el-select>
           </el-form-item>
           <el-form-item label="所属商户" v-if="form.system_type === 1">
-            <el-select v-model="form.mch_id" placeholder="输入商户名称搜索" filterable remote
-                       :remote-method="searchMch" :loading="mchLoading" style="width:100%"
-                       @change="onMchChange">
-              <el-option v-for="m in merchants" :key="m.id" :label="m.mch_name" :value="m.id" />
-            </el-select>
+            <MerchantSelect v-model="form.mch_id" @change="onMchChange" />
           </el-form-item>
         </template>
         <el-form-item label="角色">
@@ -127,7 +123,8 @@ import { ref, reactive, computed } from 'vue'
 import { ElMessageBox, ElMessage } from 'element-plus'
 import { Search, Plus, Upload } from '@element-plus/icons-vue'
 import { useUserStore } from '@/store/modules/user'
-import { userList, userCreate, userUpdate, userDelete, roleList, uploadFile, mchList } from '@/api/system'
+import { userList, userCreate, userUpdate, userDelete, roleList, uploadFile } from '@/api/system'
+import MerchantSelect from '@/plugin/mch/components/merchant-select.vue'
 
 // 系统类型常量（与服务端 enum.SystemType 保持一致）
 const SYS_TYPES = [
@@ -152,22 +149,6 @@ const avatarInput = ref(null)
 const userStore = useUserStore()
 const isPlatformUser = computed(() => userStore.userInfo?.system_type === 0)
 const isMerchantUser = computed(() => userStore.userInfo?.system_type === 1)
-const merchants = ref([])
-const mchLoading = ref(false)
-
-async function searchMch(keyword) {
-  mchLoading.value = true
-  try {
-    const params = { page: 1, limit: 10 }
-    if (keyword) params.mch_name = keyword
-    const { data } = await mchList(params)
-    merchants.value = data.list || []
-  } catch (_) {
-    merchants.value = []
-  } finally {
-    mchLoading.value = false
-  }
-}
 
 function onSysTypeChange(val) {
   form.mch_id = null
@@ -175,7 +156,6 @@ function onSysTypeChange(val) {
   // 按选择的系统类型加载角色
   const params = { system_type: val }
   fetchRoles(params)
-  if (val === 1) searchMch('')
 }
 
 function onMchChange(val) {
@@ -238,10 +218,6 @@ function open(row) {
     if (row.system_type > 0) roleParams.system_type = row.system_type
     if (row.mch_id > 0) roleParams.mch_id = row.mch_id
     fetchRoles(roleParams)
-    // 如果是商户用户，加载商户列表供选择
-    if (isPlatformUser.value && row.system_type === 1 && row.mch_id > 0) {
-      searchMch('')
-    }
   } else {
     Object.assign(form, { id: undefined, username: '', password: '', nickname: '', email: '', phone: '', avatar: '', statusBool: true, role_ids: [], status: 1, system_type: 0, mch_id: null })
   }

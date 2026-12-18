@@ -26,7 +26,8 @@
 import { ref } from 'vue'
 import { ElMessageBox, ElMessage } from 'element-plus'
 import { Plus } from '@element-plus/icons-vue'
-import request from '@/utils/request'
+import { noteList, noteCreate, noteDelete } from '../api/note'
+import { promptNote } from '../form/note-form'
 
 const list = ref([])
 const loading = ref(false)
@@ -34,19 +35,16 @@ const loading = ref(false)
 async function load() {
   loading.value = true
   try {
-    const { data } = await request.get('/api/plugin/example/v1/note/list')
+    const { data } = await noteList()
     list.value = data.list || []
   } finally { loading.value = false }
 }
 
 async function add() {
   try {
-    const { value } = await ElMessageBox.prompt('请输入笔记标题', '新增笔记', {
-      confirmButtonText: '确定',
-      cancelButtonText: '取消'
-    })
-    if (value) {
-      await request.post('/api/plugin/example/v1/note', { title: value, content: value })
+    const note = await promptNote()
+    if (note) {
+      await noteCreate(note)
       ElMessage.success('新增成功')
       load()
     }
@@ -55,7 +53,7 @@ async function add() {
 
 async function del(row) {
   await ElMessageBox.confirm(`确认删除笔记「${row.title}」？`, '提示', { type: 'warning' })
-  await request.delete('/api/plugin/example/v1/note/' + row.id)
+  await noteDelete(row.id)
   ElMessage.success('删除成功')
   load()
 }

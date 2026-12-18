@@ -78,7 +78,7 @@ func defaultMenus() []system.SysMenu {
 			Children: []system.SysMenu{
 				{
 					Type: system.MenuTypeMenu,
-					Path: "list", Name: "PluginList", Component: "plugin/list/index",
+					Path: "list", Name: "PluginList", Component: "plugin/list/view/index",
 					Title: "已装插件", Icon: "list", Sort: 1,
 					ApiRules: `[{"path":"/api/plugin/list","method":"GET"}]`,
 				},

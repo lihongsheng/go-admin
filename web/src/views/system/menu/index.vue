@@ -166,7 +166,7 @@ import {
 } from '@element-plus/icons-vue'
 import { menuTree, menuCreate, menuUpdate, menuDelete } from '@/api/system'
 import { systemTypes } from '@/api/base'
-import { buildComponentTree } from '@/router/menuComponents'
+import { buildComponentTree, resolveMenuPath } from '@/router/menuComponents'
 
 // 图标名(kebab) → 图标组件映射
 const iconMap = {
@@ -299,7 +299,7 @@ async function load() {
 
 function open(row) {
   if (row) {
-    Object.assign(form, { ...row })
+    Object.assign(form, row, { component: resolveMenuPath(row.component) })
     try { apiRuleList.value = row.api_rules ? JSON.parse(row.api_rules) : [] } catch (_) { apiRuleList.value = [] }
   } else {
     Object.assign(form, {

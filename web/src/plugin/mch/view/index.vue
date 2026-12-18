@@ -1,27 +1,8 @@
 <template>
   <div class="page-wrap">
     <!-- 搜索栏 -->
-    <el-card shadow="never" class="search-card">
-      <el-form :inline="true" :model="searchInfo" class="search-form">
-        <el-form-item label="商户编号">
-          <el-input v-model="searchInfo.mch_no" placeholder="请输入商户编号" clearable style="width:160px"
-                    @keyup.enter="onSubmit" @clear="onSubmit" />
-        </el-form-item>
-        <el-form-item label="商户名称">
-          <el-input v-model="searchInfo.mch_name" placeholder="请输入商户名称" clearable style="width:160px"
-                    @keyup.enter="onSubmit" @clear="onSubmit" />
-        </el-form-item>
-        <el-form-item label="状态">
-          <el-select v-model="searchInfo.status" placeholder="请选择状态" clearable style="width:120px" @change="onSubmit">
-            <el-option label="启用" :value="1" />
-            <el-option label="禁用" :value="2" />
-          </el-select>
-        </el-form-item>
-        <el-form-item>
-          <el-button type="primary" @click="onSubmit">查询</el-button>
-          <el-button @click="onReset">重置</el-button>
-        </el-form-item>
-      </el-form>
+    <el-card shadow="never">
+      <MerchantSearch @search="onSearch" />
     </el-card>
 
     <!-- 数据栏 -->
@@ -110,7 +91,8 @@ import { ref, reactive, onMounted, computed } from 'vue'
 import { Plus } from '@element-plus/icons-vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import MerchantForm from '../form/merchant-form.vue'
-import { mchList, mchCreate, mchUpdate, mchDetail, mchChangeStatus } from '@/api/system.js'
+import MerchantSearch from '../form/merchant-search.vue'
+import { mchList, mchCreate, mchUpdate, mchDetail, mchChangeStatus } from '../api/merchant'
 
 const loading = ref(false)
 const tableData = ref([])
@@ -118,11 +100,7 @@ const total = ref(0)
 const page = ref(1)
 const pageSize = ref(10)
 
-const searchInfo = reactive({
-  mch_no: '',
-  mch_name: '',
-  status: null
-})
+const searchInfo = reactive({})
 
 const drawerVisible = ref(false)
 const dialogTitle = ref('')
@@ -172,15 +150,8 @@ function handleSizeChange(val) {
   loadList()
 }
 
-function onSubmit() {
-  page.value = 1
-  loadList()
-}
-
-function onReset() {
-  searchInfo.mch_no = ''
-  searchInfo.mch_name = ''
-  searchInfo.status = null
+function onSearch(filters) {
+  Object.assign(searchInfo, filters)
   page.value = 1
   loadList()
 }
@@ -285,9 +256,6 @@ onMounted(() => {
 
 <style scoped>
 .page-wrap { display: flex; flex-direction: column; gap: 12px; }
-.search-card { }
-.search-form { display: flex; align-items: center; flex-wrap: wrap; gap: 4px; }
-.search-form .el-form-item { margin-bottom: 0; }
 .table-card { }
 .table-toolbar { margin-bottom: 12px; }
 .pagination-wrap { display: flex; justify-content: flex-end; margin-top: 16px; }

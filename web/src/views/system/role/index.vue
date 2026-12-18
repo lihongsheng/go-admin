@@ -64,10 +64,7 @@
             </el-select>
           </el-form-item>
           <el-form-item label="所属商户" v-if="form.system_type === 1">
-            <el-select v-model="form.mch_id" placeholder="输入商户名称搜索" filterable remote
-                       :remote-method="searchMch" :loading="mchLoading" style="width:100%">
-              <el-option v-for="m in merchants" :key="m.id" :label="m.mch_name" :value="m.id" />
-            </el-select>
+            <MerchantSelect v-model="form.mch_id" />
           </el-form-item>
         </template>
       </el-form>
@@ -121,7 +118,8 @@ import { ref, reactive, computed } from 'vue'
 import { ElMessageBox, ElMessage } from 'element-plus'
 import { Plus } from '@element-plus/icons-vue'
 import { useUserStore } from '@/store/modules/user'
-import { roleList, roleCreate, roleUpdate, roleDelete, roleAuth, roleAuthDetail, roleSetDefaultRouter, menuTree, mchList } from '@/api/system'
+import { roleList, roleCreate, roleUpdate, roleDelete, roleAuth, roleAuthDetail, roleSetDefaultRouter, menuTree } from '@/api/system'
+import MerchantSelect from '@/plugin/mch/components/merchant-select.vue'
 
 // 系统类型常量（与服务端 enum.SystemType 保持一致）
 const SYS_TYPES = [
@@ -145,26 +143,9 @@ const menuTreeRef = ref(null)
 
 const userStore = useUserStore()
 const isPlatformUser = computed(() => userStore.userInfo?.system_type === 0)
-const merchants = ref([])
-const mchLoading = ref(false)
 
-function onSysTypeChange(val) {
+function onSysTypeChange() {
   form.mch_id = null
-  if (val === 1) searchMch('')
-}
-
-async function searchMch(keyword) {
-  mchLoading.value = true
-  try {
-    const params = { page: 1, limit: 10 }
-    if (keyword) params.mch_name = keyword
-    const { data } = await mchList(params)
-    merchants.value = data.list || []
-  } catch (_) {
-    merchants.value = []
-  } finally {
-    mchLoading.value = false
-  }
 }
 
 function formatTime(t) {
@@ -242,10 +223,6 @@ async function load() {
 function open(row) {
   if (row) {
     Object.assign(form, { ...row, statusBool: row.status === 1, default_router: row.default_router || '' })
-    // 编辑商户角色时加载商户列表
-    if (isPlatformUser.value && row.system_type === 1) {
-      searchMch('')
-    }
   } else {
     const defaultSysType = isPlatformUser.value ? currentSysType.value : 0
     Object.assign(form, { id: undefined, name: '', remark: '', default_router: '', statusBool: true, status: 1, system_type: defaultSysType, mch_id: null })

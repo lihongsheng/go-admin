@@ -15,7 +15,7 @@
 
 <script setup>
 import { ref } from 'vue'
-import { pluginList } from '@/api/system'
+import { pluginList } from '../api/plugin'
 
 const list = ref([])
 const loading = ref(false)
