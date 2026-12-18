@@ -1,5 +1,7 @@
 # go-admin
 
+[界面规范与抽屉用法](docs/UI.md) · [项目开发规范](AGENTS.md)
+
 基于 **Go + Gin + GORM** 与 **Vue + Element-UI** 的插件化后台管理系统。
 
 特性：

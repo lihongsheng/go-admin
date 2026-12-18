@@ -8,11 +8,12 @@
     <!-- 数据栏 -->
     <el-card shadow="never" class="table-card">
       <div class="table-toolbar">
+        <h2>商户管理</h2>
         <el-button v-permission="'mch:add'" type="primary" @click="addMerchant">
           <el-icon><Plus /></el-icon>新增商户
         </el-button>
       </div>
-      <el-table :data="tableData" v-loading="loading" stripe border row-key="id">
+      <el-table :data="tableData" v-loading="loading"  row-key="id">
         <el-table-column prop="mch_no" label="商户编号" min-width="150" show-overflow-tooltip />
         <el-table-column prop="mch_name" label="商户名称" min-width="120" show-overflow-tooltip />
         <el-table-column prop="linker" label="联系人" min-width="100" show-overflow-tooltip />
@@ -20,7 +21,7 @@
         <el-table-column prop="email" label="邮箱" min-width="150" show-overflow-tooltip />
         <el-table-column prop="status" label="状态" width="80" align="center">
           <template #default="{ row }">
-            <el-tag :type="row.status === 1 ? 'success' : 'danger'" size="small" effect="dark">
+            <el-tag :type="row.status === 1 ? 'success' : 'danger'" size="small" effect="light">
               {{ row.status === 1 ? '启用' : '禁用' }}
             </el-tag>
           </template>
@@ -37,7 +38,7 @@
             {{ formatTime(row.updated_at) }}
           </template>
         </el-table-column>
-        <el-table-column label="操作" width="260" fixed="right">
+        <el-table-column label="操作" width="172" fixed="right">
           <template #default="{ row }">
             <el-button v-permission="'mch:view'" type="primary" link size="small" @click="viewMerchant(row)">
               查看
@@ -71,14 +72,11 @@
       </div>
     </el-card>
 
-    <!-- 新增/编辑/查看弹窗 -->
-    <el-dialog v-model="drawerVisible" :title="dialogTitle" width="700px" destroy-on-close>
+    <!-- 新增/编辑/查看抽屉 -->
+    <ActionDrawer v-model="drawerVisible" :title="dialogTitle" :readonly="isViewMode" :loading="submitting" @submit="saveMerchant">
       <MerchantForm v-model="formData" :viewMode="viewMode" ref="formRef" />
-      <template #footer v-if="!isViewMode">
-        <el-button @click="closeDrawer">取消</el-button>
-        <el-button type="primary" @click="enterDialog">确定</el-button>
-      </template>
-    </el-dialog>
+    </ActionDrawer>
+    <ConfirmDrawer ref="confirmDrawer" />
   </div>
 </template>
 
@@ -89,11 +87,14 @@
  */
 import { ref, reactive, onMounted, computed } from 'vue'
 import { Plus } from '@element-plus/icons-vue'
-import { ElMessage, ElMessageBox } from 'element-plus'
+import ActionDrawer from '@/components/ActionDrawer.vue'
+import ConfirmDrawer from '@/components/ConfirmDrawer.vue'
+import { ElMessage } from 'element-plus'
 import MerchantForm from '../form/merchant-form.vue'
 import MerchantSearch from '../form/merchant-search.vue'
 import { mchList, mchCreate, mchUpdate, mchDetail, mchChangeStatus } from '../api/merchant'
 
+const confirmDrawer = ref(null)
 const loading = ref(false)
 const tableData = ref([])
 const total = ref(0)
@@ -103,6 +104,7 @@ const pageSize = ref(10)
 const searchInfo = reactive({})
 
 const drawerVisible = ref(false)
+const submitting = ref(false)
 const dialogTitle = ref('')
 const formData = ref({})
 const formRef = ref(null)
@@ -196,12 +198,9 @@ async function viewMerchant(row) {
   }
 }
 
-function closeDrawer() {
-  drawerVisible.value = false
-  formData.value = {}
-}
-
-async function enterDialog() {
+async function saveMerchant() {
+  if (submitting.value) return
+  submitting.value = true
   try {
     if (formRef.value) {
       const isValid = await formRef.value.validate()
@@ -220,43 +219,28 @@ async function enterDialog() {
   } catch (error) {
     console.error('提交商户信息失败:', error)
     ElMessage.error('提交商户信息失败')
+  } finally {
+    submitting.value = false
   }
 }
 
-async function changeStatus(row) {
-  try {
-    await ElMessageBox.confirm(
-      `确定要${row.status === 1 ? '禁用' : '启用'}此商户吗？`,
-      '提示',
-      {
-        confirmButtonText: '确定',
-        cancelButtonText: '取消',
-        type: row.status === 1 ? 'warning' : 'info'
-      }
-    )
-    const res = await mchChangeStatus({ id: row.id, status: row.status === 1 ? 2 : 1 })
-    if (res.code === 0) {
-      ElMessage.success(`商户已${row.status === 1 ? '禁用' : '启用'}`)
+function changeStatus(row) {
+  const disable = row.status === 1
+  const label = disable ? '禁用' : '启用'
+  confirmDrawer.value.open({
+    title: label + '商户',
+    message: `确定${label}商户「${row.mch_name}」吗？`,
+    label,
+    danger: disable,
+    async confirm() {
+      await mchChangeStatus({ id: row.id, status: disable ? 2 : 1 })
+      ElMessage.success('商户已' + label)
       loadList()
-    } else {
-      ElMessage.error(res.msg || '状态修改失败')
     }
-  } catch (error) {
-    if (error !== 'cancel') {
-      console.error('修改商户状态失败:', error)
-      ElMessage.error('修改商户状态失败')
-    }
-  }
+  })
 }
 
 onMounted(() => {
   loadList()
 })
 </script>
-
-<style scoped>
-.page-wrap { display: flex; flex-direction: column; gap: 12px; }
-.table-card { }
-.table-toolbar { margin-bottom: 12px; }
-.pagination-wrap { display: flex; justify-content: flex-end; margin-top: 16px; }
-</style>

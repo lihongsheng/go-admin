@@ -37,8 +37,3 @@ function reset() {
   submit()
 }
 </script>
-
-<style scoped>
-.search-form { display: flex; align-items: center; flex-wrap: wrap; gap: 4px; }
-.search-form .el-form-item { margin-bottom: 0; }
-</style>

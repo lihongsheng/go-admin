@@ -2,7 +2,8 @@
   <div class="page-wrap">
     <el-card shadow="never" class="table-card">
       <div class="table-toolbar">
-        <el-select v-model="currentSystemType" placeholder="系统类型" style="width:140px;margin-right:12px" @change="load">
+        <h2>菜单管理</h2>
+        <el-select v-model="currentSystemType" placeholder="系统类型" @change="load">
           <el-option v-for="st in systemTypesList" :key="st.system_type" :label="st.name" :value="st.system_type" />
         </el-select>
         <el-button v-permission="'menu:add'" type="primary" @click="open()">
@@ -10,41 +11,49 @@
         </el-button>
       </div>
 
-      <el-table :data="flat" v-loading="loading" row-key="id" default-expand-all stripe border
+      <el-table :data="flat" v-loading="loading" row-key="id" default-expand-all
                 :tree-props="{ children: 'children' }">
-      <el-table-column prop="title" label="标题" width="180" show-overflow-tooltip />
-      <el-table-column prop="type" label="类型" width="80" align="center">
-        <template #default="s">
-          <el-tag :type="tagType(s.row.type)" size="small" effect="dark">{{ typeLabel(s.row.type) }}</el-tag>
-        </template>
-      </el-table-column>
-      <el-table-column label="系统" width="80" align="center">
-        <template #default="s">
-          <el-tag v-if="s.row.system_type" size="small" type="warning">{{ systemTypeName[s.row.system_type] }}</el-tag>
-          <span v-else style="color:#c0c4cc">平台</span>
-        </template>
-      </el-table-column>
-      <el-table-column prop="icon" label="图标" width="80" align="center" />
-      <el-table-column prop="name" label="路由名" width="130" show-overflow-tooltip />
-      <el-table-column prop="path" label="路径" width="150" show-overflow-tooltip />
-      <el-table-column prop="permission" label="权限码" width="120" show-overflow-tooltip>
-        <template #default="s">
-          <el-tag v-if="s.row.permission" size="small" type="warning" effect="plain">{{ s.row.permission }}</el-tag>
-          <span v-else style="color:#c0c4cc">-</span>
-        </template>
-      </el-table-column>
-      <el-table-column prop="component" label="组件路径" width="200" show-overflow-tooltip />
-      <el-table-column prop="sort" label="排序" width="60" align="center" />
-      <el-table-column label="操作" width="160" fixed="right">
-        <template #default="s">
-          <el-button v-permission="'menu:edit'" type="primary" link size="small" @click="open(s.row)">编辑</el-button>
-          <el-button v-permission="'menu:del'"  type="danger"  link size="small" @click="del(s.row)">删除</el-button>
-        </template>
-      </el-table-column>
-    </el-table>
+        <el-table-column prop="title" label="标题" width="200" show-overflow-tooltip>
+          <template #default="{ row }">{{ row.title || row.name }}</template>
+        </el-table-column>
+        <el-table-column prop="type" label="类型" width="80" align="center">
+          <template #default="s">
+            <el-tag :type="tagType(s.row.type)" size="small" effect="light">{{ typeLabel(s.row.type) }}</el-tag>
+          </template>
+        </el-table-column>
+        <el-table-column label="系统" width="80" align="center">
+          <template #default="s">
+            <el-tag v-if="s.row.system_type" size="small" type="warning">{{ systemTypeName[s.row.system_type] }}</el-tag>
+            <span v-else class="text-muted">平台</span>
+          </template>
+        </el-table-column>
+        <el-table-column prop="icon" label="图标" width="70" align="center">
+          <template #default="{ row }">
+            <el-icon v-if="iconMap[row.icon]" :size="17" :title="row.icon"><component :is="iconMap[row.icon]" /></el-icon>
+            <span v-else class="text-muted">{{ row.icon || '—' }}</span>
+          </template>
+        </el-table-column>
+        <el-table-column prop="name" label="路由名" width="130" show-overflow-tooltip />
+        <el-table-column prop="path" label="路径" width="150" show-overflow-tooltip />
+        <el-table-column prop="permission" label="权限码" width="120" show-overflow-tooltip>
+          <template #default="s">
+            <el-tag v-if="s.row.permission" size="small" type="warning" effect="plain">{{ s.row.permission }}</el-tag>
+            <span v-else class="text-muted">-</span>
+          </template>
+        </el-table-column>
+        <el-table-column prop="component" label="组件路径" width="200" show-overflow-tooltip />
+        <el-table-column prop="sort" label="排序" width="60" align="center" />
+        <el-table-column label="操作" width="134" fixed="right">
+          <template #default="s">
+            <el-button v-permission="'menu:edit'" type="primary" link size="small" @click="open(s.row)">编辑</el-button>
+            <el-button v-permission="'menu:del'"  type="danger"  link size="small" @click="del(s.row)">删除</el-button>
+          </template>
+        </el-table-column>
+      </el-table>
+    </el-card>
 
-    <el-dialog v-model="dlg" :title="form.id ? '编辑菜单' : '新增菜单'" width="580px" destroy-on-close>
-      <el-form :model="form" label-width="90px">
+    <ActionDrawer v-model="dlg" :title="form.id ? '编辑菜单' : '新增菜单'" width="660px" :loading="submitting" @submit="submit">
+      <el-form :model="form" label-position="top" @submit.prevent>
         <el-form-item label="类型" required>
           <el-radio-group v-model="form.type">
             <el-radio-button label="catalog">目录</el-radio-button>
@@ -80,13 +89,13 @@
           <el-input v-model="form.path" placeholder="路由路径，如 /system 或 user" />
         </el-form-item>
         <el-form-item v-if="form.type !== 'button'" label="组件">
-          <div style="display:flex;gap:6px;width:100%">
+          <div class="component-picker">
             <el-tree-select v-model="form.component" :data="componentTreeData"
                             filterable clearable placeholder="从 views 或 plugin 选择组件"
                             :props="{ label: 'label', children: 'children' }"
                             :filter-node-method="filterComponentNode"
                             class="component-tree-select" style="flex:1" />
-            <el-input v-model="form.component" placeholder="或手动输入" style="width:160px" />
+            <el-input v-model="form.component" placeholder="或手动输入" class="manual-path" />
           </div>
         </el-form-item>
         <el-form-item v-if="form.type === 'catalog'" label="重定向">
@@ -135,31 +144,29 @@
               <el-select v-model="rule.method" style="width:100px">
                 <el-option v-for="m in ['GET','POST','PUT','DELETE','PATCH']" :key="m" :label="m" :value="m" />
               </el-select>
-              <el-button type="danger" :icon="Delete" @click="removeApiRule(i)" />
+              <el-button type="danger" plain aria-label="移除 API" :icon="Delete" @click="removeApiRule(i)" />
             </div>
             <el-button type="primary" link @click="addApiRule">+ 添加 API</el-button>
           </div>
         </el-form-item>
       </el-form>
-      <template #footer>
-        <el-button @click="dlg = false">取消</el-button>
-        <el-button type="primary" @click="submit" :loading="submitting">确定</el-button>
-      </template>
-    </el-dialog>
-    </el-card>
+    </ActionDrawer>
+    <ConfirmDrawer ref="confirmDrawer" />
   </div>
 </template>
 
 <script setup>
 import { ref, reactive, computed } from 'vue'
-import { ElMessageBox, ElMessage } from 'element-plus'
+import ActionDrawer from '@/components/ActionDrawer.vue'
+import ConfirmDrawer from '@/components/ConfirmDrawer.vue'
+import { ElMessage } from 'element-plus'
 import {
   Plus, Aim, Avatar, Bell, Bicycle, Box, Brush, Calendar, CircleCheck, CircleClose,
   Clock, Collection, CollectionTag, Connection, Coordinate, Cpu, DataAnalysis,
   DataBoard, Delete, Document, Download, Edit, Files, Folder, FullScreen, Goods,
   Grid, Guide, Headset, Histogram, HomeFilled, InfoFilled, Key, Link, List, Lock,
   Location, MagicStick, Medal, Menu, Message, Microphone, Monitor, OfficeBuilding,
-  Operation, PieChart, Picture, Postcard, PriceTag, Promotion, Rank, Refresh,
+  Operation, PieChart, Picture, Postcard, PriceTag, Promotion, Rank, Refresh, Shop,
   Search, Sell, SetUp, Setting, Share, Ship, ShoppingCart, Star, Switch,
   SwitchButton, TakeawayBox, Ticket, Timer, Tools, TrendCharts, Trophy, Unlock,
   Upload, User, UserFilled, Van, VideoCamera, Warning
@@ -168,8 +175,11 @@ import { menuTree, menuCreate, menuUpdate, menuDelete } from '@/api/system'
 import { systemTypes } from '@/api/base'
 import { buildComponentTree, resolveMenuPath } from '@/router/menuComponents'
 
+const confirmDrawer = ref(null)
+
 // 图标名(kebab) → 图标组件映射
 const iconMap = {
+  shop: Shop, peoples: Avatar, 'tree-table': Grid, component: List,
   aim: Aim, avatar: Avatar, bell: Bell, bicycle: Bicycle, box: Box, brush: Brush,
   calendar: Calendar, 'circle-check': CircleCheck, 'circle-close': CircleClose,
   clock: Clock, collection: Collection, 'collection-tag': CollectionTag,
@@ -205,6 +215,7 @@ function filterComponentNode(value, data) {
 
 // ── 常用图标 ──
 const iconOptions = [
+  'shop', 'peoples', 'tree-table', 'component',
   'dashboard', 'setting', 'user', 'user-filled', 'avatar', 'list', 'grid',
   'menu', 'edit', 'delete', 'plus', 'search', 'refresh', 'upload', 'download',
   'link', 'share', 'message', 'bell', 'clock', 'timer', 'calendar', 'star',
@@ -313,6 +324,7 @@ function open(row) {
 }
 
 async function submit() {
+  if (submitting.value) return
   // tree-select 清空后 parent_id 为 undefined，视为顶级
   if (form.parent_id == null) form.parent_id = 0
   submitting.value = true
@@ -326,24 +338,31 @@ async function submit() {
     }
     dlg.value = false
     load()
+  } catch {
+    // 请求拦截器提示错误，保留表单供重试。
   } finally { submitting.value = false }
 }
 
-async function del(row) {
-  await ElMessageBox.confirm('确认删除？子节点将被一并删除', '警告', { type: 'warning' })
-  await menuDelete(row.id)
-  ElMessage.success('删除成功')
-  load()
+function del(row) {
+  confirmDrawer.value.open({
+    title: '删除菜单',
+    message: `确定删除菜单「${row.title || row.name}」吗？所有下级菜单和按钮也将删除。`,
+    async confirm() {
+      await menuDelete(row.id)
+      ElMessage.success('删除成功')
+      load()
+    }
+  })
 }
 
 loadSystemTypes()
 </script>
 
 <style scoped>
-.page-wrap { display: flex; flex-direction: column; gap: 12px; }
-.table-card { }
-.table-toolbar { margin-bottom: 12px; }
-
-/* 组件树选择器：让树选择器宽度与表单项一致 */
-.component-tree-select { width: 100%; }
+.component-picker { display: flex; gap: 10px; width: 100%; }
+.manual-path { width: 36%; }
+@media(max-width: 540px) {
+  .component-picker { flex-direction: column; }
+  .manual-path { width: 100%; }
+}
 </style>

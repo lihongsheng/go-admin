@@ -1,5 +1,13 @@
 # go-admin 开发规范
 
+## UI 与交互
+
+系统页面与插件页面遵循 [界面规范](docs/UI.md)，共用 `web/src/styles/ui.css` 的主题变量、排版、表格和按钮样式。改动后检查浅色、暗色和窄屏布局。
+
+- 新增、编辑、查看、授权和输入操作使用 `@/components/ActionDrawer.vue`，统一从右侧打开。常规宽度 520 px，复杂表单 660 px，查看使用 `readonly` 并禁用表单字段。
+- 删除和状态切换等二次确认使用 `@/components/ConfirmDrawer.vue`。仅在确认后调用接口。操作结果使用 `ElMessage` 轻提示。
+- 不新增居中 `el-dialog`、`ElMessageBox` 或原生确认框。保留固定标题和操作栏，正文独立滚动，提交期间防止重复请求。
+
 ## 前端插件目录
 
 每个插件放在 `web/src/plugin/<插件名>/` 下。新增或调整插件文件时，按职责使用以下四个同级目录，按需创建。

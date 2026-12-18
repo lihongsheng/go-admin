@@ -25,7 +25,7 @@ import {
   CollectionTag, PriceTag, ShoppingCart, Goods, Postcard, Picture, VideoCamera,
   Headset, Microphone, Switch, SwitchButton, FullScreen, Rank, Aim, Medal,
   Trophy, MagicStick, Brush, Coordinate, Box, TakeawayBox, Ship, Bicycle,
-  Van, Clock, Timer, Calendar, Bell, Message, Share, Refresh
+  Van, Clock, Timer, Calendar, Bell, Message, Share, Refresh, Shop
 } from '@element-plus/icons-vue'
 
 const props = defineProps({
@@ -35,6 +35,7 @@ const props = defineProps({
 
 // 菜单名 → Element Plus 图标映射
 const iconMap = {
+  shop: Shop,
   dashboard: DataBoard,
   setting: Setting,
   user: User,

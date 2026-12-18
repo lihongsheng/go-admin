@@ -2,15 +2,15 @@
   <div class="page-wrap">
     <!-- 搜索栏 -->
     <el-card shadow="never" class="search-card">
-      <el-form :inline="true" :model="query" class="search-form">
+      <el-form :inline="true" :model="query" class="search-form" @submit.prevent="search">
         <el-form-item label="关键字">
           <el-input v-model="query.kw" placeholder="用户名 / 昵称" clearable style="width:220px"
-                    @keyup.enter="load" @clear="load">
+                    @clear="search">
             <template #prefix><el-icon><Search /></el-icon></template>
           </el-input>
         </el-form-item>
         <el-form-item>
-          <el-button type="primary" @click="load">
+          <el-button type="primary" native-type="submit">
             <el-icon><Search /></el-icon>搜索
           </el-button>
           <el-button @click="resetQuery">重置</el-button>
@@ -21,25 +21,33 @@
     <!-- 数据栏 -->
     <el-card shadow="never" class="table-card">
       <div class="table-toolbar">
+        <h2>用户管理</h2>
         <el-button v-permission="'user:add'" type="primary" @click="open()">
           <el-icon><Plus /></el-icon>新增用户
         </el-button>
       </div>
-      <el-table :data="list" v-loading="loading" stripe border>
+      <el-table :data="list" v-loading="loading">
         <el-table-column prop="id" label="ID" width="70" align="center" />
-        <el-table-column prop="username" label="用户名" min-width="120" />
+        <el-table-column prop="username" label="用户名" min-width="160" show-overflow-tooltip>
+          <template #default="{ row }">
+            <span class="account-name">
+              <el-avatar :size="30" :src="row.avatar">{{ row.username?.slice(0, 1).toUpperCase() }}</el-avatar>
+              {{ row.username }}
+            </span>
+          </template>
+        </el-table-column>
         <el-table-column prop="nickname" label="昵称" min-width="120" />
         <el-table-column prop="email" label="邮箱" min-width="160" show-overflow-tooltip />
         <el-table-column label="角色" min-width="180">
           <template #default="s">
-            <el-tag v-for="r in s.row.roles" :key="r.id" size="small" type="success" effect="plain" style="margin-right:4px">
+            <el-tag v-for="r in s.row.roles" :key="r.id" size="small" style="margin-right:4px">
               {{ r.name }}
             </el-tag>
           </template>
         </el-table-column>
         <el-table-column label="状态" width="80" align="center">
           <template #default="s">
-            <el-tag :type="s.row.status === 1 ? 'success' : 'info'" size="small" effect="dark">
+            <el-tag :type="s.row.status === 1 ? 'success' : 'info'" size="small" effect="light">
               {{ s.row.status === 1 ? '启用' : '禁用' }}
             </el-tag>
           </template>
@@ -47,7 +55,7 @@
         <el-table-column label="创建时间" width="170" show-overflow-tooltip>
           <template #default="s">{{ formatTime(s.row.created_at) }}</template>
         </el-table-column>
-        <el-table-column label="操作" width="140" fixed="right">
+        <el-table-column label="操作" width="134" fixed="right">
           <template #default="s">
             <el-button v-permission="'user:edit'" type="primary" link size="small" @click="open(s.row)">编辑</el-button>
             <el-button v-permission="'user:del'"  type="danger"  link size="small" @click="del(s.row)">删除</el-button>
@@ -62,13 +70,13 @@
       </div>
     </el-card>
 
-    <!-- 新增/编辑弹窗 -->
-    <el-dialog v-model="dlg" :title="form.id ? '编辑用户' : '新增用户'" width="520px" destroy-on-close>
-      <el-form ref="formRef" :model="form" label-width="70px">
-        <el-form-item label="用户名" required>
+    <!-- 新增/编辑抽屉 -->
+    <ActionDrawer v-model="dlg" :title="form.id ? '编辑用户' : '新增用户'" width="520px" :loading="submitting" @submit="submit">
+      <el-form ref="formRef" :model="form" label-position="top" scroll-to-error @submit.prevent>
+        <el-form-item label="用户名" prop="username" :rules="{ required: true, whitespace: true, message: '请输入用户名' }">
           <el-input v-model="form.username" :disabled="!!form.id" placeholder="请输入用户名" />
         </el-form-item>
-        <el-form-item label="密码" :required="!form.id">
+        <el-form-item label="密码" prop="password" :rules="{ required: !form.id, message: '请输入密码' }">
           <el-input v-model="form.password" show-password :placeholder="form.id ? '留空不修改' : '请输入密码'" />
         </el-form-item>
         <el-form-item label="昵称">
@@ -110,21 +118,23 @@
           </el-select>
         </el-form-item>
       </el-form>
-      <template #footer>
-        <el-button @click="dlg = false">取消</el-button>
-        <el-button type="primary" @click="submit" :loading="submitting">确定</el-button>
-      </template>
-    </el-dialog>
+    </ActionDrawer>
+    <ConfirmDrawer ref="confirmDrawer" />
   </div>
 </template>
 
 <script setup>
 import { ref, reactive, computed } from 'vue'
-import { ElMessageBox, ElMessage } from 'element-plus'
+import ActionDrawer from '@/components/ActionDrawer.vue'
+import ConfirmDrawer from '@/components/ConfirmDrawer.vue'
+import { ElMessage } from 'element-plus'
 import { Search, Plus, Upload } from '@element-plus/icons-vue'
 import { useUserStore } from '@/store/modules/user'
 import { userList, userCreate, userUpdate, userDelete, roleList, uploadFile } from '@/api/system'
 import MerchantSelect from '@/plugin/mch/components/merchant-select.vue'
+
+const confirmDrawer = ref(null)
+const formRef = ref(null)
 
 // 系统类型常量（与服务端 enum.SystemType 保持一致）
 const SYS_TYPES = [
@@ -190,6 +200,10 @@ function formatTime(t) {
 
 function resetQuery() {
   query.kw = ''
+  search()
+}
+
+function search() {
   page.value = 1
   load()
 }
@@ -225,22 +239,31 @@ function open(row) {
 }
 
 async function submit() {
+  if (submitting.value) return
   submitting.value = true
   try {
+    if (!await formRef.value.validate().catch(() => false)) return
     const body = { ...form, status: form.statusBool ? 1 : 0 }
     delete body.statusBool
     if (body.id) { await userUpdate(body); ElMessage.success('编辑成功') }
     else { await userCreate(body); ElMessage.success('新增成功') }
     dlg.value = false
     load()
+  } catch {
+    // 请求拦截器提示错误，保留表单供重试。
   } finally { submitting.value = false }
 }
 
-async function del(row) {
-  await ElMessageBox.confirm(`确认删除用户「${row.username}」？`, '提示', { type: 'warning' })
-  await userDelete(row.id)
-  ElMessage.success('删除成功')
-  load()
+function del(row) {
+  confirmDrawer.value.open({
+    title: '删除用户',
+    message: `确定删除用户「${row.username}」吗？删除后无法恢复。`,
+    async confirm() {
+      await userDelete(row.id)
+      ElMessage.success('删除成功')
+      load()
+    }
+  })
 }
 
 // 初始化：商户用户自动加载其商户的角色列表
@@ -253,11 +276,6 @@ load()
 </script>
 
 <style scoped>
-.page-wrap { display: flex; flex-direction: column; gap: 12px; }
-.search-card { }
-.search-form { display: flex; align-items: center; flex-wrap: wrap; gap: 4px; }
-.search-form .el-form-item { margin-bottom: 0; }
-.table-card { }
-.table-toolbar { margin-bottom: 12px; }
-.pagination-wrap { display: flex; justify-content: flex-end; margin-top: 16px; }
+.account-name { display: inline-flex; align-items: center; gap: 10px; vertical-align: middle; color: var(--ink); font-weight: 500; }
+.account-name .el-avatar { background: var(--tint); color: var(--accent); font-weight: 600; }
 </style>

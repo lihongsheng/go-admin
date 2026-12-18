@@ -1,7 +1,7 @@
 <template>
-  <el-card shadow="never">
-    <template #header><span style="font-weight:600">已安装插件</span></template>
-    <el-table :data="list" v-loading="loading" stripe border>
+  <el-card shadow="never" class="table-card">
+    <div class="table-toolbar"><h2>已安装插件</h2></div>
+    <el-table :data="list" v-loading="loading" empty-text="暂无已安装插件">
       <el-table-column prop="name" label="插件名称" min-width="200" />
       <el-table-column prop="version" label="版本" width="120" align="center">
         <template #default="s">
@@ -9,7 +9,6 @@
         </template>
       </el-table-column>
     </el-table>
-    <el-empty v-if="!loading && list.length === 0" description="暂无已安装插件" />
   </el-card>
 </template>
 

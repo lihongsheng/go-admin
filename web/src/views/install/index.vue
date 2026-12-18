@@ -1,8 +1,9 @@
 <template>
-  <div class="install">
-    <el-card class="box" shadow="always">
+  <div class="standalone install">
+    <ThemeToggle />
+    <el-card class="box" shadow="never">
       <template #header>
-        <span>go-admin 安装向导</span>
+        <h2><BrandMark />go-admin 安装向导</h2>
       </template>
       <el-steps :active="step" align-center finish-status="success">
         <el-step title="环境检测" />
@@ -19,7 +20,7 @@
 
       <!-- 2. DB 配置 -->
       <div v-else-if="step === 1" class="pane">
-        <el-form :model="db" label-width="100px" size="small">
+        <el-form :model="db" label-position="top">
           <el-form-item label="驱动">
             <el-select v-model="db.driver" @change="onDriver">
               <el-option label="MySQL" value="mysql" />
@@ -33,7 +34,7 @@
             <el-form-item label="用户名"><el-input v-model="db.username" /></el-form-item>
             <el-form-item label="密码"><el-input v-model="db.password" show-password /></el-form-item>
             <el-form-item label="数据库"><el-input v-model="db.database" /></el-form-item>
-            <el-form-item label="charset"><el-input v-model="db.charset" /></el-form-item>
+            <el-form-item label="字符集"><el-input v-model="db.charset" /></el-form-item>
           </template>
           <template v-else>
             <el-form-item label="文件路径"><el-input v-model="db.path" placeholder="go-admin.db" /></el-form-item>
@@ -52,11 +53,11 @@
 
       <!-- 3. 管理员 + 执行 -->
       <div v-else class="pane">
-        <el-form :model="admin" label-width="100px" size="small">
+        <el-form :model="admin" label-position="top">
           <el-form-item label="用户名"><el-input v-model="admin.username" /></el-form-item>
           <el-form-item label="密码"><el-input v-model="admin.password" show-password /></el-form-item>
           <el-form-item label="昵称"><el-input v-model="admin.nickname" /></el-form-item>
-          <el-form-item label="Email"><el-input v-model="admin.email" /></el-form-item>
+          <el-form-item label="邮箱"><el-input v-model="admin.email" /></el-form-item>
         </el-form>
         <el-button @click="step = 1">上一步</el-button>
         <el-button type="primary" :loading="loading" @click="onInstall">开始安装</el-button>
@@ -83,6 +84,8 @@
 </template>
 
 <script setup>
+import ThemeToggle from '@/components/ThemeToggle.vue'
+import BrandMark from '@/components/BrandMark.vue'
 import { ref, reactive, computed } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
@@ -150,7 +153,11 @@ getInstallStatus().then(r => status.value = r.data).catch(() => {})
 </script>
 
 <style scoped>
-.install { min-height: 100vh; display: flex; align-items: center; justify-content: center; background: #f5f7fa; }
-.box { width: 720px; }
+.box { width: min(720px, 100%); min-width: 0; }
+h2 { display: flex; gap: 12px; align-items: center; }
+.pane > .el-button { margin-top: 12px; }
+.pane > .el-button + .el-button { margin-left: 0; }
+.pane > .el-button { margin-right: 8px; }
+@media(min-width: 640px) { .pane .el-form { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; } }
 .pane { margin-top: 24px; }
 </style>

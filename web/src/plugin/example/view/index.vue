@@ -1,14 +1,13 @@
 <template>
-  <el-card shadow="never">
-    <template #header><span style="font-weight:600">示例插件 - 笔记管理</span></template>
-
-    <div class="toolbar">
-      <el-button v-permission="'example:add'" type="primary" @click="add">
+  <el-card shadow="never" class="table-card">
+    <div class="table-toolbar">
+      <h2>笔记管理</h2>
+      <el-button v-permission="'example:add'" type="primary" @click="editing = true">
         <el-icon><Plus /></el-icon>新增笔记
       </el-button>
     </div>
 
-    <el-table :data="list" v-loading="loading" stripe border style="margin-top:12px">
+    <el-table :data="list" v-loading="loading">
       <el-table-column prop="id" label="ID" width="80" align="center" />
       <el-table-column prop="title" label="标题" min-width="200" show-overflow-tooltip />
       <el-table-column prop="content" label="内容" min-width="300" show-overflow-tooltip />
@@ -18,17 +17,22 @@
         </template>
       </el-table-column>
     </el-table>
-    <el-empty v-if="!loading && list.length === 0" description="暂无笔记" />
   </el-card>
+  <NoteForm v-model="editing" @saved="load" />
+  <ConfirmDrawer ref="confirmDrawer" />
 </template>
 
 <script setup>
 import { ref } from 'vue'
-import { ElMessageBox, ElMessage } from 'element-plus'
+import ConfirmDrawer from '@/components/ConfirmDrawer.vue'
+import { ElMessage } from 'element-plus'
 import { Plus } from '@element-plus/icons-vue'
-import { noteList, noteCreate, noteDelete } from '../api/note'
-import { promptNote } from '../form/note-form'
+import { noteList, noteDelete } from '../api/note'
+import NoteForm from '../form/note-form.vue'
 
+const editing = ref(false)
+
+const confirmDrawer = ref(null)
 const list = ref([])
 const loading = ref(false)
 
@@ -40,27 +44,17 @@ async function load() {
   } finally { loading.value = false }
 }
 
-async function add() {
-  try {
-    const note = await promptNote()
-    if (note) {
-      await noteCreate(note)
-      ElMessage.success('新增成功')
+function del(row) {
+  confirmDrawer.value.open({
+    title: '删除笔记',
+    message: `确定删除笔记「${row.title}」吗？删除后无法恢复。`,
+    async confirm() {
+      await noteDelete(row.id)
+      ElMessage.success('删除成功')
       load()
     }
-  } catch (_) { /* cancel */ }
-}
-
-async function del(row) {
-  await ElMessageBox.confirm(`确认删除笔记「${row.title}」？`, '提示', { type: 'warning' })
-  await noteDelete(row.id)
-  ElMessage.success('删除成功')
-  load()
+  })
 }
 
 load()
 </script>
-
-<style scoped>
-.toolbar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
-</style>

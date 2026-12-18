@@ -3,7 +3,7 @@
     :model="localFormData"
     :rules="rules"
     ref="formRef"
-    label-width="100px"
+    label-position="top"
     @submit.prevent
   >
     <el-form-item label="商户名称" prop="mch_name">
