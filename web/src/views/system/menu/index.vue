@@ -1,17 +1,21 @@
 <template>
   <div class="page-wrap">
+    <SearchCard placeholder="标题 / 路由 / 权限码" @search="search" @reset="resetSystemType">
+      <el-form-item label="系统类型">
+        <el-select v-model="currentSystemType" @change="load">
+          <el-option v-for="st in systemTypesList" :key="st.system_type" :label="st.name" :value="st.system_type" />
+        </el-select>
+      </el-form-item>
+    </SearchCard>
     <el-card shadow="never" class="table-card">
       <div class="table-toolbar">
         <h2>菜单管理</h2>
-        <el-select v-model="currentSystemType" placeholder="系统类型" @change="load">
-          <el-option v-for="st in systemTypesList" :key="st.system_type" :label="st.name" :value="st.system_type" />
-        </el-select>
         <el-button v-permission="'menu:add'" type="primary" @click="open()">
           <el-icon><Plus /></el-icon>新增菜单
         </el-button>
       </div>
 
-      <el-table :data="flat" v-loading="loading" row-key="id" default-expand-all
+      <el-table :data="filteredList" v-loading="loading" row-key="id" default-expand-all
                 :tree-props="{ children: 'children' }">
         <el-table-column prop="title" label="标题" width="200" show-overflow-tooltip>
           <template #default="{ row }">{{ row.title || row.name }}</template>
@@ -158,6 +162,8 @@
 <script setup>
 import { ref, reactive, computed } from 'vue'
 import ActionDrawer from '@/components/ActionDrawer.vue'
+import SearchCard from '@/components/SearchCard.vue'
+import { useListSearch } from '@/composables/useListSearch'
 import ConfirmDrawer from '@/components/ConfirmDrawer.vue'
 import { ElMessage } from 'element-plus'
 import {
@@ -234,6 +240,7 @@ const TYPE_MAP = { catalog: '目录', menu: '菜单', button: '按钮' }
 const TAG_MAP  = { catalog: '', menu: 'success', button: 'warning' }
 
 const flat = ref([])
+const { filteredList, search } = useListSearch(flat, ['title', 'name', 'path', 'permission', 'component'], { tree: true })
 const loading = ref(false)
 const dlg = ref(false)
 const submitting = ref(false)
@@ -298,6 +305,13 @@ function addApiRule() {
 
 function removeApiRule(i) {
   apiRuleList.value.splice(i, 1)
+}
+
+function resetSystemType() {
+  const initial = systemTypesList.value[0]?.system_type
+  if (initial == null || currentSystemType.value === initial) return
+  currentSystemType.value = initial
+  load()
 }
 
 async function load() {

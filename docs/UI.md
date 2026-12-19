@@ -6,9 +6,27 @@
 
 - 桌面左侧导航宽 236 px，折叠后 80 px。顶栏高 68 px，左侧为导航开关与面包屑，右侧为主题切换和账户操作。
 - 主内容居中，最大宽度 1680 px。页面使用 `.page-wrap`，区块间距 18 px。卡片使用 `el-card shadow="never"`，圆角 14 px，桌面内边距 22 px。
-- 列表页按照筛选、列表、分页排序。独立筛选区使用 `.search-card` 和 `.search-form`。单个选择器可放在列表标题旁。表格容器使用 `.table-card`，工具栏使用 `.table-toolbar`，左侧放 `h2`，右侧放筛选与主要操作。
+- 列表页以用户管理为例，上方使用独立的 `SearchCard`，下方使用等宽的 `.table-card`。列表工具栏 `.table-toolbar` 左侧放 `h2`，右侧放新增等业务操作。系统类型、状态等选择器统一放在上方搜索卡片内。
 - 表头 44 px，数据行至少 56 px，用横向分隔线。列宽不足时在表格内部横向滚动。较长文本可用 `show-overflow-tooltip`，金额、编号、时间使用等宽数字。分页放在 `.pagination-wrap`。
 - 900 px 及以下使用可收起的左侧导航。700 px 及以下页面边距 16 px，筛选区换行，表单改为单列，表格操作列随内容横向滚动。导航仅用于切换页面，业务操作从右侧打开。
+
+### 列表搜索
+
+从 `@/components/SearchCard.vue` 引入共用组件。桌面搜索卡片上下内边距 16 px、左右 22 px，条件间距 12 px。文本框宽 220 px，选择器宽 140 px。标签在左，文本框带放大镜和清空按钮。条件后依次放带图标的主按钮“搜索”和默认按钮“重置”。窄屏条件逐行显示，两个按钮等宽并排。
+
+```vue
+<div class="page-wrap">
+  <SearchCard placeholder="用户名 / 昵称" @search="search" />
+  <el-card shadow="never" class="table-card">
+    <div class="table-toolbar"><h2>用户管理</h2></div>
+    <el-table :data="list" />
+  </el-card>
+</div>
+```
+
+- `placeholder` 说明可检索字段。点击搜索、在文本框按回车或清空关键字时触发 `search`，参数为去除首尾空白的关键字。
+- 额外条件用默认插槽传入 `el-form-item`。多个独立文本条件可省略 `placeholder`，参考商户管理。重置会先触发 `reset` 恢复附加条件，再触发一次 `search`。
+- 分页列表把已提交的条件传给后端，搜索和重置均回到第一页。完整加载的列表可用 `useListSearch` 本地筛选。菜单树搜索保留命中项的上级目录，编辑时仍使用完整树。
 
 ## 2. 字体与颜色
 

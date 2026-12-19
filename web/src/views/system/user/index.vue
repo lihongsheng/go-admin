@@ -1,22 +1,6 @@
 <template>
   <div class="page-wrap">
-    <!-- 搜索栏 -->
-    <el-card shadow="never" class="search-card">
-      <el-form :inline="true" :model="query" class="search-form" @submit.prevent="search">
-        <el-form-item label="关键字">
-          <el-input v-model="query.kw" placeholder="用户名 / 昵称" clearable style="width:220px"
-                    @clear="search">
-            <template #prefix><el-icon><Search /></el-icon></template>
-          </el-input>
-        </el-form-item>
-        <el-form-item>
-          <el-button type="primary" native-type="submit">
-            <el-icon><Search /></el-icon>搜索
-          </el-button>
-          <el-button @click="resetQuery">重置</el-button>
-        </el-form-item>
-      </el-form>
-    </el-card>
+    <SearchCard placeholder="用户名 / 昵称" @search="search" />
 
     <!-- 数据栏 -->
     <el-card shadow="never" class="table-card">
@@ -126,9 +110,10 @@
 <script setup>
 import { ref, reactive, computed } from 'vue'
 import ActionDrawer from '@/components/ActionDrawer.vue'
+import SearchCard from '@/components/SearchCard.vue'
 import ConfirmDrawer from '@/components/ConfirmDrawer.vue'
 import { ElMessage } from 'element-plus'
-import { Search, Plus, Upload } from '@element-plus/icons-vue'
+import { Plus, Upload } from '@element-plus/icons-vue'
 import { useUserStore } from '@/store/modules/user'
 import { userList, userCreate, userUpdate, userDelete, roleList, uploadFile } from '@/api/system'
 import MerchantSelect from '@/plugin/mch/components/merchant-select.vue'
@@ -150,7 +135,7 @@ const size = ref(10)
 const loading = ref(false)
 const dlg = ref(false)
 const submitting = ref(false)
-const query = reactive({ kw: '' })
+const keyword = ref('')
 const form = reactive({ statusBool: true, role_ids: [], status: 1, phone: '', avatar: '', system_type: 0, mch_id: null })
 const roles = ref([])
 const avatarFile = ref(null)
@@ -198,12 +183,8 @@ function formatTime(t) {
   return new Date(t).toLocaleString('zh-CN')
 }
 
-function resetQuery() {
-  query.kw = ''
-  search()
-}
-
-function search() {
+function search(value) {
+  keyword.value = value
   page.value = 1
   load()
 }
@@ -216,7 +197,7 @@ async function fetchRoles(params) {
 async function load() {
   loading.value = true
   try {
-    const params = { page: page.value, size: size.value, keyword: query.kw }
+    const params = { page: page.value, size: size.value, keyword: keyword.value }
     const { data } = await userList(params)
     list.value = data.list || []
     total.value = data.total || 0

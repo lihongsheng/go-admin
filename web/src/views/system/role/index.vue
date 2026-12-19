@@ -1,19 +1,21 @@
 <template>
   <div class="page-wrap">
+    <SearchCard placeholder="角色名称 / 备注" @search="search" @reset="resetSystemType">
+      <el-form-item v-if="isPlatformUser" label="系统类型">
+        <el-select v-model="currentSysType" @change="load">
+          <el-option v-for="t in SYS_TYPES" :key="t.system_type" :label="t.name" :value="t.system_type" />
+        </el-select>
+      </el-form-item>
+    </SearchCard>
     <el-card shadow="never" class="table-card">
       <div class="table-toolbar">
         <h2>角色管理</h2>
-        <template v-if="isPlatformUser">
-          <el-select v-model="currentSysType" placeholder="系统类型" @change="load">
-            <el-option v-for="t in SYS_TYPES" :key="t.system_type" :label="t.name" :value="t.system_type" />
-          </el-select>
-        </template>
         <el-button v-permission="'role:add'" type="primary" @click="open()">
           <el-icon><Plus /></el-icon>新增角色
         </el-button>
       </div>
 
-      <el-table :data="list" v-loading="loading">
+      <el-table :data="filteredList" v-loading="loading">
         <el-table-column prop="id" label="ID" width="70" align="center" />
         <el-table-column prop="name" label="角色名称" min-width="140" />
         <el-table-column prop="default_router" label="默认首页" min-width="140">
@@ -110,6 +112,8 @@
 <script setup>
 import { ref, reactive, computed } from 'vue'
 import ActionDrawer from '@/components/ActionDrawer.vue'
+import SearchCard from '@/components/SearchCard.vue'
+import { useListSearch } from '@/composables/useListSearch'
 import ConfirmDrawer from '@/components/ConfirmDrawer.vue'
 import { ElMessage } from 'element-plus'
 import { Plus } from '@element-plus/icons-vue'
@@ -128,6 +132,7 @@ const SYS_TYPES = [
 ]
 
 const list = ref([])
+const { filteredList, search } = useListSearch(list, ['name', 'remark'])
 const loading = ref(false)
 const dlg = ref(false)
 const submitting = ref(false)
@@ -207,6 +212,12 @@ async function clearDefaultRouter() {
   } catch (e) {
     ElMessage.error('清除默认首页失败')
   }
+}
+
+function resetSystemType() {
+  if (currentSysType.value === 0) return
+  currentSysType.value = 0
+  load()
 }
 
 async function load() {

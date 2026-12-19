@@ -1,9 +1,7 @@
 <template>
   <div class="page-wrap">
     <!-- 搜索栏 -->
-    <el-card shadow="never">
-      <MerchantSearch @search="onSearch" />
-    </el-card>
+    <MerchantSearch @search="onSearch" />
 
     <!-- 数据栏 -->
     <el-card shadow="never" class="table-card">
