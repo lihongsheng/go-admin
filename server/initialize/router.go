@@ -141,11 +141,7 @@ func Router(opts ...RouterOption) *gin.Engine {
 	// 安装向导直接挂在根路径（无 /api 前缀，方便前端独立模块）
 	router.InstallRouter(&r.RouterGroup)
 
-	// 业务路由统一在 /api/v1 下，由 InstallGuard 拦截
-	api := r.Group("/api/v1", middleware.InstallGuard())
-	router.BaseRouter(api)   // 登录 / 当前用户 / 当前菜单
-	router.SystemRouter(api) // user / role / menu / api
-	router.PluginRouter(r)   // 已装插件列表 + 插件自身路由
+	router.BusinessRouter(r)
 	return r
 }
 

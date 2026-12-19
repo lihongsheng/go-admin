@@ -144,7 +144,7 @@
         <el-form-item v-if="form.type === 'menu' || form.type === 'button'" label="API 规则">
           <div style="width:100%">
             <div v-for="(rule, i) in apiRuleList" :key="i" style="display:flex;gap:6px;margin-bottom:6px">
-              <el-input v-model="rule.path" placeholder="/api/v1/system/xxx" style="flex:1" />
+              <el-input v-model.trim="rule.path" placeholder="/private/v1/system/user/:id" style="flex:1" />
               <el-select v-model="rule.method" style="width:100px">
                 <el-option v-for="m in ['GET','POST','PUT','DELETE','PATCH']" :key="m" :label="m" :value="m" />
               </el-select>
@@ -300,7 +300,7 @@ async function loadSystemTypes() {
 }
 
 function addApiRule() {
-  apiRuleList.value.push({ path: '', method: 'GET' })
+  apiRuleList.value.push({ path: '/private/v1/', method: 'GET' })
 }
 
 function removeApiRule(i) {
@@ -339,6 +339,10 @@ function open(row) {
 
 async function submit() {
   if (submitting.value) return
+  if (apiRuleList.value.some(rule => !rule.path?.startsWith('/private/v1/') || rule.path === '/private/v1/')) {
+    ElMessage.warning('鉴权接口路径必须以 /private/v1/ 开头，并填写具体路由')
+    return
+  }
   // tree-select 清空后 parent_id 为 undefined，视为顶级
   if (form.parent_id == null) form.parent_id = 0
   submitting.value = true

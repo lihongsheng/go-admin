@@ -46,48 +46,6 @@ const docTemplate = `{
                 }
             }
         },
-        "/api/v1/base/info": {
-            "get": {
-                "security": [
-                    {
-                        "BearerAuth": []
-                    }
-                ],
-                "produces": [
-                    "application/json"
-                ],
-                "tags": [
-                    "基础接口"
-                ],
-                "summary": "获取当前登录用户信息",
-                "responses": {
-                    "200": {
-                        "description": "OK",
-                        "schema": {
-                            "allOf": [
-                                {
-                                    "$ref": "#/definitions/github_com_lihongsheng_go-admin_server_utils_response.Body"
-                                },
-                                {
-                                    "type": "object",
-                                    "properties": {
-                                        "data": {
-                                            "$ref": "#/definitions/github_com_lihongsheng_go-admin_server_model_system.SysUser"
-                                        }
-                                    }
-                                }
-                            ]
-                        }
-                    },
-                    "401": {
-                        "description": "Unauthorized",
-                        "schema": {
-                            "$ref": "#/definitions/github_com_lihongsheng_go-admin_server_utils_response.Body"
-                        }
-                    }
-                }
-            }
-        },
         "/api/v1/base/login": {
             "post": {
                 "consumes": [
@@ -133,7 +91,49 @@ const docTemplate = `{
                 }
             }
         },
-        "/api/v1/base/logout": {
+        "/private/v1/base/info": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "基础接口"
+                ],
+                "summary": "获取当前登录用户信息",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/github_com_lihongsheng_go-admin_server_utils_response.Body"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/github_com_lihongsheng_go-admin_server_model_system.SysUser"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_lihongsheng_go-admin_server_utils_response.Body"
+                        }
+                    }
+                }
+            }
+        },
+        "/private/v1/base/logout": {
             "post": {
                 "security": [
                     {
@@ -157,7 +157,7 @@ const docTemplate = `{
                 }
             }
         },
-        "/api/v1/base/menu": {
+        "/private/v1/base/menu": {
             "get": {
                 "security": [
                     {
@@ -204,7 +204,7 @@ const docTemplate = `{
                 }
             }
         },
-        "/api/v1/base/system/types": {
+        "/private/v1/base/system/types": {
             "get": {
                 "security": [
                     {
@@ -243,7 +243,7 @@ const docTemplate = `{
                 }
             }
         },
-        "/api/v1/base/upload": {
+        "/private/v1/base/upload": {
             "post": {
                 "security": [
                     {
@@ -299,7 +299,126 @@ const docTemplate = `{
                 }
             }
         },
-        "/api/v1/system/mch": {
+        "/private/v1/plugin/example/note": {
+            "post": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "示例插件"
+                ],
+                "summary": "新增笔记",
+                "parameters": [
+                    {
+                        "description": "笔记",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/github_com_lihongsheng_go-admin_server_plugin_example_dto.NoteCreateReq"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_lihongsheng_go-admin_server_utils_response.Body"
+                        }
+                    }
+                }
+            }
+        },
+        "/private/v1/plugin/example/note/list": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "示例插件"
+                ],
+                "summary": "获取笔记列表",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_lihongsheng_go-admin_server_utils_response.Body"
+                        }
+                    }
+                }
+            }
+        },
+        "/private/v1/plugin/example/note/{id}": {
+            "delete": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "示例插件"
+                ],
+                "summary": "删除笔记",
+                "parameters": [
+                    {
+                        "type": "integer",
+                        "description": "笔记 ID",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_lihongsheng_go-admin_server_utils_response.Body"
+                        }
+                    }
+                }
+            }
+        },
+        "/private/v1/plugin/list": {
+            "get": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "插件"
+                ],
+                "summary": "获取已安装插件",
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_lihongsheng_go-admin_server_utils_response.Body"
+                        }
+                    }
+                }
+            }
+        },
+        "/private/v1/system/mch": {
             "put": {
                 "security": [
                     {
@@ -373,7 +492,7 @@ const docTemplate = `{
                 }
             }
         },
-        "/api/v1/system/mch/list": {
+        "/private/v1/system/mch/list": {
             "get": {
                 "security": [
                     {
@@ -449,7 +568,7 @@ const docTemplate = `{
                 }
             }
         },
-        "/api/v1/system/mch/no/{mchNo}": {
+        "/private/v1/system/mch/no/{mchNo}": {
             "get": {
                 "security": [
                     {
@@ -494,7 +613,45 @@ const docTemplate = `{
                 }
             }
         },
-        "/api/v1/system/mch/{id}": {
+        "/private/v1/system/mch/status": {
+            "put": {
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ],
+                "consumes": [
+                    "application/json"
+                ],
+                "produces": [
+                    "application/json"
+                ],
+                "tags": [
+                    "商户管理"
+                ],
+                "summary": "修改商户状态",
+                "parameters": [
+                    {
+                        "description": "商户状态",
+                        "name": "body",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/github_com_lihongsheng_go-admin_server_dto_system.MchStatusRequest"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "$ref": "#/definitions/github_com_lihongsheng_go-admin_server_utils_response.Body"
+                        }
+                    }
+                }
+            }
+        },
+        "/private/v1/system/mch/{id}": {
             "get": {
                 "security": [
                     {
@@ -540,7 +697,7 @@ const docTemplate = `{
                 }
             }
         },
-        "/api/v1/system/menu": {
+        "/private/v1/system/menu": {
             "put": {
                 "security": [
                     {
@@ -626,7 +783,7 @@ const docTemplate = `{
                 }
             }
         },
-        "/api/v1/system/menu/tree": {
+        "/private/v1/system/menu/tree": {
             "get": {
                 "security": [
                     {
@@ -670,7 +827,7 @@ const docTemplate = `{
                 }
             }
         },
-        "/api/v1/system/menu/{id}": {
+        "/private/v1/system/menu/{id}": {
             "delete": {
                 "security": [
                     {
@@ -703,7 +860,7 @@ const docTemplate = `{
                 }
             }
         },
-        "/api/v1/system/role": {
+        "/private/v1/system/role": {
             "put": {
                 "security": [
                     {
@@ -789,7 +946,7 @@ const docTemplate = `{
                 }
             }
         },
-        "/api/v1/system/role/auth": {
+        "/private/v1/system/role/auth": {
             "post": {
                 "security": [
                     {
@@ -827,7 +984,7 @@ const docTemplate = `{
                 }
             }
         },
-        "/api/v1/system/role/auth/{id}": {
+        "/private/v1/system/role/auth/{id}": {
             "get": {
                 "security": [
                     {
@@ -872,7 +1029,7 @@ const docTemplate = `{
                 }
             }
         },
-        "/api/v1/system/role/list": {
+        "/private/v1/system/role/list": {
             "get": {
                 "security": [
                     {
@@ -922,7 +1079,7 @@ const docTemplate = `{
                 }
             }
         },
-        "/api/v1/system/role/{id}": {
+        "/private/v1/system/role/{id}": {
             "delete": {
                 "security": [
                     {
@@ -955,7 +1112,7 @@ const docTemplate = `{
                 }
             }
         },
-        "/api/v1/system/role/{id}/default-router": {
+        "/private/v1/system/role/{id}/default-router": {
             "put": {
                 "security": [
                     {
@@ -1000,7 +1157,7 @@ const docTemplate = `{
                 }
             }
         },
-        "/api/v1/system/user": {
+        "/private/v1/system/user": {
             "put": {
                 "security": [
                     {
@@ -1086,7 +1243,7 @@ const docTemplate = `{
                 }
             }
         },
-        "/api/v1/system/user/list": {
+        "/private/v1/system/user/list": {
             "get": {
                 "security": [
                     {
@@ -1154,7 +1311,7 @@ const docTemplate = `{
                 }
             }
         },
-        "/api/v1/system/user/{id}": {
+        "/private/v1/system/user/{id}": {
             "delete": {
                 "security": [
                     {
@@ -1317,6 +1474,30 @@ const docTemplate = `{
                 },
                 "reason": {
                     "description": "备注",
+                    "type": "string"
+                },
+                "status": {
+                    "description": "0 停用 1 正常",
+                    "allOf": [
+                        {
+                            "$ref": "#/definitions/enum.MchStatus"
+                        }
+                    ]
+                }
+            }
+        },
+        "github_com_lihongsheng_go-admin_server_dto_system.MchStatusRequest": {
+            "type": "object",
+            "required": [
+                "id",
+                "status"
+            ],
+            "properties": {
+                "id": {
+                    "type": "integer"
+                },
+                "mch_no": {
+                    "description": "编号",
                     "type": "string"
                 },
                 "status": {
@@ -1698,7 +1879,7 @@ const docTemplate = `{
             "type": "object",
             "properties": {
                 "api_rules": {
-                    "description": "JSON 数组：[{\"path\":\"/api/...\",\"method\":\"GET\"},...]",
+                    "description": "JSON 数组：[{\"path\":\"/private/v1/...\",\"method\":\"GET\"},...]",
                     "type": "string"
                 },
                 "children": {
@@ -1871,6 +2052,17 @@ const docTemplate = `{
                 }
             }
         },
+        "github_com_lihongsheng_go-admin_server_plugin_example_dto.NoteCreateReq": {
+            "type": "object",
+            "properties": {
+                "content": {
+                    "type": "string"
+                },
+                "title": {
+                    "type": "string"
+                }
+            }
+        },
         "github_com_lihongsheng_go-admin_server_utils_response.Body": {
             "type": "object",
             "properties": {
@@ -1900,7 +2092,7 @@ var SwaggerInfo = &swag.Spec{
 	BasePath:         "/",
 	Schemes:          []string{},
 	Title:            "go-admin API",
-	Description:      "基于 Gin + Vue3 的后台管理系统 API。<br/>统一响应格式：<code>{\"code\":0,\"msg\":\"ok\",\"data\":...}</code>，code=0 成功，code=7 业务失败。<br/>所有 <code>/api/v1/system/*</code> 接口需要 <code>Authorization: Bearer &lt;token&gt;</code>。",
+	Description:      "基于 Gin + Vue3 的后台管理系统 API。<br/>统一响应格式：<code>{\"code\":0,\"msg\":\"ok\",\"data\":...}</code>，code=0 成功，code=7 业务失败。<br/>所有 <code>/private/v1/*</code> 接口需要 <code>Authorization: Bearer &lt;token&gt;</code>。",
 	InfoInstanceName: "swagger",
 	SwaggerTemplate:  docTemplate,
 	LeftDelim:        "{{",

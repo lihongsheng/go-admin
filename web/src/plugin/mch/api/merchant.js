@@ -1,6 +1,6 @@
 import request from '@/utils/request'
 
-const base = '/api/v1/system/mch'
+const base = '/private/v1/system/mch'
 
 export const mchList = (params) => request.get(base + '/list', { params })
 export const mchCreate = (data) => request.post(base, data)

@@ -23,7 +23,7 @@ var _ = (*modelSys.Merchant)(nil)
 // @Param        body  body      dtoSys.MchCreateRequest  true  "商户信息"
 // @Success      200   {object}  response.Body
 // @Security     BearerAuth
-// @Router       /api/v1/system/mch [post]
+// @Router       /private/v1/system/mch [post]
 func MchCreate(c *gin.Context) {
 	var req dtoSys.MchCreateRequest
 	if err := c.ShouldBindJSON(&req); err != nil {
@@ -49,7 +49,7 @@ func MchCreate(c *gin.Context) {
 // @Param        body  body      dtoSys.MchCreateRequest  true  "商户信息（需包含 ID）"
 // @Success      200   {object}  response.Body
 // @Security     BearerAuth
-// @Router       /api/v1/system/mch [put]
+// @Router       /private/v1/system/mch [put]
 func MchUpdate(c *gin.Context) {
 	var req dtoSys.MchCreateRequest
 	if err := c.ShouldBindJSON(&req); err != nil {
@@ -74,7 +74,7 @@ func MchUpdate(c *gin.Context) {
 // @Param        id   path      int64  true  "商户ID"
 // @Success      200  {object}  response.Body{data=modelSys.Merchant}
 // @Security     BearerAuth
-// @Router       /api/v1/system/mch/{id} [get]
+// @Router       /private/v1/system/mch/{id} [get]
 func MchDetail(c *gin.Context) {
 	id, err := strconv.ParseInt(c.Param("id"), 10, 64)
 	if err != nil {
@@ -96,7 +96,7 @@ func MchDetail(c *gin.Context) {
 // @Param        mchNo  path      string  true  "商户编号"
 // @Success      200    {object}  response.Body{data=modelSys.Merchant}
 // @Security     BearerAuth
-// @Router       /api/v1/system/mch/no/{mchNo} [get]
+// @Router       /private/v1/system/mch/no/{mchNo} [get]
 func MchDetailByNo(c *gin.Context) {
 	mchNo := c.Param("mchNo")
 	mch, err := serviceSys.DefaultMch.GetByMchNo(c.Request.Context(), mchNo)
@@ -118,7 +118,7 @@ func MchDetailByNo(c *gin.Context) {
 // @Param        page      query     int     false  "页码"
 // @Success      200       {object}  response.Body{data=object{list=array,total=integer}}
 // @Security     BearerAuth
-// @Router       /api/v1/system/mch/list [get]
+// @Router       /private/v1/system/mch/list [get]
 func MchList(c *gin.Context) {
 	var req dtoSys.MchQueryRequest
 	if err := c.ShouldBindQuery(&req); err != nil {
@@ -142,7 +142,15 @@ func MchList(c *gin.Context) {
 	response.OK(c, gin.H{"list": list, "total": total})
 }
 
-// MchChangeStatus 修改商户状态（暂未注册到路由，保留以备后用）
+// MchChangeStatus 修改商户状态
+// @Summary 修改商户状态
+// @Tags 商户管理
+// @Accept json
+// @Produce json
+// @Param body body dtoSys.MchStatusRequest true "商户状态"
+// @Success 200 {object} response.Body
+// @Security BearerAuth
+// @Router /private/v1/system/mch/status [put]
 func MchChangeStatus(c *gin.Context) {
 	var req dtoSys.MchStatusRequest
 	if err := c.ShouldBindJSON(&req); err != nil {

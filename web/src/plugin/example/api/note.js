@@ -1,6 +1,6 @@
 import request from '@/utils/request'
 
-const base = '/api/plugin/example/v1/note'
+const base = '/private/v1/plugin/example/note'
 
 export const noteList = () => request.get(base + '/list')
 export const noteCreate = (data) => request.post(base, data)

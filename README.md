@@ -46,10 +46,25 @@ go run ./cmd/server -c config/config.yaml
 # 前端
 cd web
 npm i
-npm run dev          # 默认代理 /install 与 /api 到 http://127.0.0.1:8080
+npm run dev          # 默认将 /api/ 与 /private/v1/ 代理到 http://127.0.0.1:8989
 ```
 
 首次访问 `http://127.0.0.1:5173` 会自动跳到 `/install` 完成数据库与管理员初始化。
+
+## 接口鉴权
+
+所有需要登录的接口以 `/private/v1/` 开头，客户端发送 `Authorization: Bearer <token>`。下表为后端路径。
+
+| 路径 | 用途 | 校验 |
+| --- | --- | --- |
+| `/api/v1/base/captcha`、`/api/v1/base/login` | 验证码、登录 | 已安装，免登录 |
+| `/private/v1/base/*` | 当前用户、个人菜单、登出、上传、系统类型 | JWT |
+| `/private/v1/system/*` | 用户、角色、菜单、商户 | JWT 和 Casbin |
+| `/private/v1/plugin/list`、`/private/v1/plugin/<插件名>/*` | 插件列表和插件业务 | JWT 和 Casbin |
+
+升级时同时部署前后端。Vite 和 Nginx 原样转发 `/private/v1/`，前端使用的 `/api/` 代理前缀仍按原方式转发公开请求。第三方客户端需要切换旧鉴权地址，例如将 `/api/plugin/example/v1/note/list` 改为 `/private/v1/plugin/example/note/list`。插件通过 `RegisterRoute(g *gin.RouterGroup)` 注册相对路径。
+
+服务启动或接入已有库时，在加载 Casbin 策略前自动迁移菜单和角色权限路径。迁移保留原角色、请求方法和路径参数，支持重复启动。升级前请备份数据库。旧鉴权路径不再注册。
 
 ## 在线初始化状态机
 

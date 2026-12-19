@@ -26,7 +26,7 @@ var (
 // @Param        body  body      dtoSys.RoleCreateReq  true  "角色信息"
 // @Success      200   {object}  response.Body{data=modelSys.SysRole}
 // @Security     BearerAuth
-// @Router       /api/v1/system/role [post]
+// @Router       /private/v1/system/role [post]
 func RoleCreate(c *gin.Context) {
 	var req dtoSys.RoleCreateReq
 	if err := c.ShouldBindJSON(&req); err != nil {
@@ -64,7 +64,7 @@ func RoleCreate(c *gin.Context) {
 // @Param        body  body      dtoSys.RoleUpdateReq  true  "角色信息"
 // @Success      200   {object}  response.Body
 // @Security     BearerAuth
-// @Router       /api/v1/system/role [put]
+// @Router       /private/v1/system/role [put]
 func RoleUpdate(c *gin.Context) {
 	var req dtoSys.RoleUpdateReq
 	if err := c.ShouldBindJSON(&req); err != nil {
@@ -85,7 +85,7 @@ func RoleUpdate(c *gin.Context) {
 // @Param        id   path      int  true  "角色ID"
 // @Success      200  {object}  response.Body
 // @Security     BearerAuth
-// @Router       /api/v1/system/role/{id} [delete]
+// @Router       /private/v1/system/role/{id} [delete]
 func RoleDelete(c *gin.Context) {
 	id, ok := parseID(c)
 	if !ok {
@@ -106,7 +106,7 @@ func RoleDelete(c *gin.Context) {
 // @Security     BearerAuth
 // @Param        system_type  query  int  false  "系统类型（0 平台，1 商户，2 代理）"
 // @Param        mch_id       query  int  false  "商户 ID"
-// @Router       /api/v1/system/role/list [get]
+// @Router       /private/v1/system/role/list [get]
 func RoleList(c *gin.Context) {
 	u, err := jwt.GetUser(c.Request.Context())
 	if err != nil {
@@ -137,7 +137,7 @@ func RoleList(c *gin.Context) {
 // @Param        body  body      dtoSys.RoleAuthReq  true  "授权参数"
 // @Success      200   {object}  response.Body
 // @Security     BearerAuth
-// @Router       /api/v1/system/role/auth [post]
+// @Router       /private/v1/system/role/auth [post]
 func RoleAuth(c *gin.Context) {
 	var req dtoSys.RoleAuthReq
 	if err := c.ShouldBindJSON(&req); err != nil {
@@ -158,7 +158,7 @@ func RoleAuth(c *gin.Context) {
 // @Param        id   path      int  true  "角色ID"
 // @Success      200  {object}  response.Body{data=dtoSys.RoleAuthDetailResp}
 // @Security     BearerAuth
-// @Router       /api/v1/system/role/auth/{id} [get]
+// @Router       /private/v1/system/role/auth/{id} [get]
 func RoleAuthDetail(c *gin.Context) {
 	id, ok := parseID(c)
 	if !ok {
@@ -181,7 +181,7 @@ func RoleAuthDetail(c *gin.Context) {
 // @Param        body  body      dtoSys.RoleSetDefaultRouterReq  true  "默认路由"
 // @Success      200   {object}  response.Body
 // @Security     BearerAuth
-// @Router       /api/v1/system/role/{id}/default-router [put]
+// @Router       /private/v1/system/role/{id}/default-router [put]
 func RoleSetDefaultRouter(c *gin.Context) {
 	id, ok := parseID(c)
 	if !ok {

@@ -23,6 +23,10 @@ export default defineConfig(({ mode }) => {
     server: {
       port: 5173,
       proxy: {
+        '/private/v1/': {
+          target: proxyTarget,
+          changeOrigin: true
+        },
         [proxyPath]: {
           target: proxyTarget,
           changeOrigin: true,

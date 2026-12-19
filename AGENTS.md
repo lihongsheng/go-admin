@@ -1,5 +1,13 @@
 # go-admin 开发规范
 
+## 后端鉴权接口
+
+- 所有需要登录的业务接口统一以 `/private/v1/` 开头。在 `server/router/system.go` 的 `BusinessRouter` 中通过私有路由组注册，依次执行 `InstallGuard` 和 `JWTAuth`。禁止在根路由或公开分组重复挂载同一处理函数。
+- `/private/v1/base/*` 用于已登录用户的通用操作。系统管理使用 `/private/v1/system/*`，插件使用 `/private/v1/plugin/<插件名>/*`，两者都必须经过 `CasbinAuth`。插件只在传入的专属 `*gin.RouterGroup` 上注册相对路径。
+- 登录、验证码沿用 `/api/v1/base/login` 和 `/api/v1/base/captcha`。安装、健康检查、Swagger、指标和静态资源保持原有访问方式。
+- 新增或调整路由时同步更新前端请求、Swagger 注解、菜单 `api_rules`、安装种子和存量权限迁移。Casbin 使用 Gin 路由模板和大写方法，如 `DELETE /private/v1/system/user/:id`。Swagger 参数写作 `{id}` 并标注 `@Security BearerAuth`。
+- 前端通过 `@/utils/request` 请求完整的 `/private/v1/...` 路径。提交前运行 `make swagger`，并在 `server/` 下执行 `go test ./router ./utils/casbin ./plugin ./service/install`，核对登录、无令牌、无权限及已授权场景。
+
 ## UI 与交互
 
 系统页面与插件页面遵循 [界面规范](docs/UI.md)，共用 `web/src/styles/ui.css` 的主题变量、排版、表格和按钮样式。改动后检查浅色、暗色和窄屏布局。

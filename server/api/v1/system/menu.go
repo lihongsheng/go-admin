@@ -25,7 +25,7 @@ var (
 // @Param        body  body      dtoSys.MenuCreateReq  true  "菜单信息"
 // @Success      200   {object}  response.Body{data=modelSys.SysMenu}
 // @Security     BearerAuth
-// @Router       /api/v1/system/menu [post]
+// @Router       /private/v1/system/menu [post]
 func MenuCreate(c *gin.Context) {
 	var req dtoSys.MenuCreateReq
 	if err := c.ShouldBindJSON(&req); err != nil {
@@ -54,7 +54,7 @@ func MenuCreate(c *gin.Context) {
 // @Param        body  body      dtoSys.MenuUpdateReq  true  "菜单信息"
 // @Success      200   {object}  response.Body
 // @Security     BearerAuth
-// @Router       /api/v1/system/menu [put]
+// @Router       /private/v1/system/menu [put]
 func MenuUpdate(c *gin.Context) {
 	var req dtoSys.MenuUpdateReq
 	if err := c.ShouldBindJSON(&req); err != nil {
@@ -75,7 +75,7 @@ func MenuUpdate(c *gin.Context) {
 // @Param        id   path      int  true  "菜单ID"
 // @Success      200  {object}  response.Body
 // @Security     BearerAuth
-// @Router       /api/v1/system/menu/{id} [delete]
+// @Router       /private/v1/system/menu/{id} [delete]
 func MenuDelete(c *gin.Context) {
 	id, ok := parseID(c)
 	if !ok {
@@ -95,7 +95,7 @@ func MenuDelete(c *gin.Context) {
 // @Success      200  {object}  response.Body{data=dtoSys.MenuTreeResp}
 // @Security     BearerAuth
 // @Param        system_type  query  int  false  "系统类型（0 平台，1 商户，2 代理）"
-// @Router       /api/v1/system/menu/tree [get]
+// @Router       /private/v1/system/menu/tree [get]
 func MenuTree(c *gin.Context) {
 	var req dtoSys.MenuTreeReq
 	if err := c.ShouldBindQuery(&req); err != nil {

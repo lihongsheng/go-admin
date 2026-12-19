@@ -63,7 +63,7 @@ func Login(c *gin.Context) {
 // @Produce      json
 // @Success      200  {object}  response.Body
 // @Security     BearerAuth
-// @Router       /api/v1/base/logout [post]
+// @Router       /private/v1/base/logout [post]
 func Logout(c *gin.Context) { response.OKMsg(c, "ok") }
 
 // Info 当前用户信息
@@ -73,7 +73,7 @@ func Logout(c *gin.Context) { response.OKMsg(c, "ok") }
 // @Success      200  {object}  response.Body{data=modelSys.SysUser}
 // @Failure      401  {object}  response.Body
 // @Security     BearerAuth
-// @Router       /api/v1/base/info [get]
+// @Router       /private/v1/base/info [get]
 func Info(c *gin.Context) {
 	user, err := jwt.GetUser(c.Request.Context())
 	if err != nil {
@@ -95,7 +95,7 @@ func Info(c *gin.Context) {
 // @Success      200  {object}  response.Body{data=object{menus=array}}
 // @Failure      401  {object}  response.Body
 // @Security     BearerAuth
-// @Router       /api/v1/base/menu [get]
+// @Router       /private/v1/base/menu [get]
 func Menu(c *gin.Context) {
 	user, err := jwt.GetUser(c.Request.Context())
 	if err != nil {
@@ -116,7 +116,7 @@ func Menu(c *gin.Context) {
 // @Produce      json
 // @Success      200  {object}  response.Body{data=[]enum.SystemTypeInfo}
 // @Security     BearerAuth
-// @Router       /api/v1/base/system/types [get]
+// @Router       /private/v1/base/system/types [get]
 func GetSystemTypeInfo(c *gin.Context) {
 	response.OK(c, enum.GetAllSystemTypeInfo())
 }

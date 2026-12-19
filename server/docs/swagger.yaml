@@ -98,6 +98,21 @@ definitions:
         - $ref: '#/definitions/enum.MchStatus'
         description: 0 停用 1 正常
     type: object
+  github_com_lihongsheng_go-admin_server_dto_system.MchStatusRequest:
+    properties:
+      id:
+        type: integer
+      mch_no:
+        description: 编号
+        type: string
+      status:
+        allOf:
+        - $ref: '#/definitions/enum.MchStatus'
+        description: 0 停用 1 正常
+    required:
+    - id
+    - status
+    type: object
   github_com_lihongsheng_go-admin_server_dto_system.MenuCreateReq:
     properties:
       api_rules:
@@ -344,7 +359,7 @@ definitions:
   github_com_lihongsheng_go-admin_server_model_system.SysMenu:
     properties:
       api_rules:
-        description: JSON 数组：[{"path":"/api/...","method":"GET"},...]
+        description: JSON 数组：[{"path":"/private/v1/...","method":"GET"},...]
         type: string
       children:
         description: 虚拟字段，仅用于 JSON 序列化时组装树
@@ -460,6 +475,13 @@ definitions:
       username:
         type: string
     type: object
+  github_com_lihongsheng_go-admin_server_plugin_example_dto.NoteCreateReq:
+    properties:
+      content:
+        type: string
+      title:
+        type: string
+    type: object
   github_com_lihongsheng_go-admin_server_utils_response.Body:
     properties:
       code:
@@ -472,8 +494,8 @@ host: localhost:8989
 info:
   contact: {}
   description: '基于 Gin + Vue3 的后台管理系统 API。<br/>统一响应格式：<code>{"code":0,"msg":"ok","data":...}</code>，code=0
-    成功，code=7 业务失败。<br/>所有 <code>/api/v1/system/*</code> 接口需要 <code>Authorization:
-    Bearer &lt;token&gt;</code>。'
+    成功，code=7 业务失败。<br/>所有 <code>/private/v1/*</code> 接口需要 <code>Authorization: Bearer
+    &lt;token&gt;</code>。'
   title: go-admin API
   version: 1.0.0
 paths:
@@ -492,29 +514,6 @@ paths:
                   $ref: '#/definitions/github_com_lihongsheng_go-admin_server_dto_base.CaptchaResp'
               type: object
       summary: 获取图形验证码
-      tags:
-      - 基础接口
-  /api/v1/base/info:
-    get:
-      produces:
-      - application/json
-      responses:
-        "200":
-          description: OK
-          schema:
-            allOf:
-            - $ref: '#/definitions/github_com_lihongsheng_go-admin_server_utils_response.Body'
-            - properties:
-                data:
-                  $ref: '#/definitions/github_com_lihongsheng_go-admin_server_model_system.SysUser'
-              type: object
-        "401":
-          description: Unauthorized
-          schema:
-            $ref: '#/definitions/github_com_lihongsheng_go-admin_server_utils_response.Body'
-      security:
-      - BearerAuth: []
-      summary: 获取当前登录用户信息
       tags:
       - 基础接口
   /api/v1/base/login:
@@ -543,7 +542,30 @@ paths:
       summary: 用户登录
       tags:
       - 基础接口
-  /api/v1/base/logout:
+  /private/v1/base/info:
+    get:
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/github_com_lihongsheng_go-admin_server_utils_response.Body'
+            - properties:
+                data:
+                  $ref: '#/definitions/github_com_lihongsheng_go-admin_server_model_system.SysUser'
+              type: object
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/github_com_lihongsheng_go-admin_server_utils_response.Body'
+      security:
+      - BearerAuth: []
+      summary: 获取当前登录用户信息
+      tags:
+      - 基础接口
+  /private/v1/base/logout:
     post:
       produces:
       - application/json
@@ -557,7 +579,7 @@ paths:
       summary: 退出登录
       tags:
       - 基础接口
-  /api/v1/base/menu:
+  /private/v1/base/menu:
     get:
       produces:
       - application/json
@@ -583,7 +605,7 @@ paths:
       summary: 获取当前用户菜单树
       tags:
       - 基础接口
-  /api/v1/base/system/types:
+  /private/v1/base/system/types:
     get:
       produces:
       - application/json
@@ -604,7 +626,7 @@ paths:
       summary: 获取系统类型列表
       tags:
       - 基础接口
-  /api/v1/base/upload:
+  /private/v1/base/upload:
     post:
       consumes:
       - multipart/form-data
@@ -636,7 +658,78 @@ paths:
       summary: 上传文件（登录用户均可上传）
       tags:
       - 基础接口
-  /api/v1/system/mch:
+  /private/v1/plugin/example/note:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: 笔记
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/github_com_lihongsheng_go-admin_server_plugin_example_dto.NoteCreateReq'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/github_com_lihongsheng_go-admin_server_utils_response.Body'
+      security:
+      - BearerAuth: []
+      summary: 新增笔记
+      tags:
+      - 示例插件
+  /private/v1/plugin/example/note/{id}:
+    delete:
+      parameters:
+      - description: 笔记 ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/github_com_lihongsheng_go-admin_server_utils_response.Body'
+      security:
+      - BearerAuth: []
+      summary: 删除笔记
+      tags:
+      - 示例插件
+  /private/v1/plugin/example/note/list:
+    get:
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/github_com_lihongsheng_go-admin_server_utils_response.Body'
+      security:
+      - BearerAuth: []
+      summary: 获取笔记列表
+      tags:
+      - 示例插件
+  /private/v1/plugin/list:
+    get:
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/github_com_lihongsheng_go-admin_server_utils_response.Body'
+      security:
+      - BearerAuth: []
+      summary: 获取已安装插件
+      tags:
+      - 插件
+  /private/v1/system/mch:
     post:
       consumes:
       - application/json
@@ -681,7 +774,7 @@ paths:
       summary: 更新商户
       tags:
       - 商户管理
-  /api/v1/system/mch/{id}:
+  /private/v1/system/mch/{id}:
     get:
       parameters:
       - description: 商户ID
@@ -707,7 +800,7 @@ paths:
       summary: 根据 ID 获取商户详情
       tags:
       - 商户管理
-  /api/v1/system/mch/list:
+  /private/v1/system/mch/list:
     get:
       parameters:
       - description: 公司名称
@@ -752,7 +845,7 @@ paths:
       summary: 商户列表
       tags:
       - 商户管理
-  /api/v1/system/mch/no/{mchNo}:
+  /private/v1/system/mch/no/{mchNo}:
     get:
       parameters:
       - description: 商户编号
@@ -777,7 +870,30 @@ paths:
       summary: 根据编号获取商户详情
       tags:
       - 商户管理
-  /api/v1/system/menu:
+  /private/v1/system/mch/status:
+    put:
+      consumes:
+      - application/json
+      parameters:
+      - description: 商户状态
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/github_com_lihongsheng_go-admin_server_dto_system.MchStatusRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/github_com_lihongsheng_go-admin_server_utils_response.Body'
+      security:
+      - BearerAuth: []
+      summary: 修改商户状态
+      tags:
+      - 商户管理
+  /private/v1/system/menu:
     post:
       consumes:
       - application/json
@@ -827,7 +943,7 @@ paths:
       summary: 更新菜单
       tags:
       - 菜单管理
-  /api/v1/system/menu/{id}:
+  /private/v1/system/menu/{id}:
     delete:
       parameters:
       - description: 菜单ID
@@ -847,7 +963,7 @@ paths:
       summary: 删除菜单（递归删除子节点）
       tags:
       - 菜单管理
-  /api/v1/system/menu/tree:
+  /private/v1/system/menu/tree:
     get:
       parameters:
       - description: 系统类型（0 平台，1 商户，2 代理）
@@ -871,7 +987,7 @@ paths:
       summary: 获取指定系统类型的菜单树
       tags:
       - 菜单管理
-  /api/v1/system/role:
+  /private/v1/system/role:
     post:
       consumes:
       - application/json
@@ -921,7 +1037,7 @@ paths:
       summary: 更新角色
       tags:
       - 角色管理
-  /api/v1/system/role/{id}:
+  /private/v1/system/role/{id}:
     delete:
       parameters:
       - description: 角色ID
@@ -941,7 +1057,7 @@ paths:
       summary: 删除角色
       tags:
       - 角色管理
-  /api/v1/system/role/{id}/default-router:
+  /private/v1/system/role/{id}/default-router:
     put:
       consumes:
       - application/json
@@ -969,7 +1085,7 @@ paths:
       summary: 设置角色默认首页路由
       tags:
       - 角色管理
-  /api/v1/system/role/auth:
+  /private/v1/system/role/auth:
     post:
       consumes:
       - application/json
@@ -992,7 +1108,7 @@ paths:
       summary: 设置角色的菜单/API 权限
       tags:
       - 角色管理
-  /api/v1/system/role/auth/{id}:
+  /private/v1/system/role/auth/{id}:
     get:
       parameters:
       - description: 角色ID
@@ -1017,7 +1133,7 @@ paths:
       summary: 查询角色已分配的菜单/API
       tags:
       - 角色管理
-  /api/v1/system/role/list:
+  /private/v1/system/role/list:
     get:
       parameters:
       - description: 系统类型（0 平台，1 商户，2 代理）
@@ -1045,7 +1161,7 @@ paths:
       summary: 角色列表
       tags:
       - 角色管理
-  /api/v1/system/user:
+  /private/v1/system/user:
     post:
       consumes:
       - application/json
@@ -1095,7 +1211,7 @@ paths:
       summary: 更新用户
       tags:
       - 用户管理
-  /api/v1/system/user/{id}:
+  /private/v1/system/user/{id}:
     delete:
       parameters:
       - description: 用户ID
@@ -1115,7 +1231,7 @@ paths:
       summary: 删除用户
       tags:
       - 用户管理
-  /api/v1/system/user/list:
+  /private/v1/system/user/list:
     get:
       parameters:
       - description: 搜索关键词

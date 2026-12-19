@@ -34,10 +34,10 @@ func (p) Menus() []system.SysMenu {
 			Title:     "示例插件",
 			Icon:      "edit",
 			Sort:      91,
-			ApiRules:  `[{"path":"/api/plugin/example/v1/note/list","method":"GET"}]`,
+			ApiRules:  `[{"path":"/private/v1/plugin/example/note/list","method":"GET"}]`,
 			Children: []system.SysMenu{
-				{Type: system.MenuTypeButton, Name: "新增笔记", Permission: "example:add", ApiRules: `[{"path":"/api/plugin/example/v1/note","method":"POST"}]`},
-				{Type: system.MenuTypeButton, Name: "删除笔记", Permission: "example:del", ApiRules: `[{"path":"/api/plugin/example/v1/note/:id","method":"DELETE"}]`},
+				{Type: system.MenuTypeButton, Name: "新增笔记", Permission: "example:add", ApiRules: `[{"path":"/private/v1/plugin/example/note","method":"POST"}]`},
+				{Type: system.MenuTypeButton, Name: "删除笔记", Permission: "example:del", ApiRules: `[{"path":"/private/v1/plugin/example/note/:id","method":"DELETE"}]`},
 			},
 		},
 	}
@@ -47,7 +47,7 @@ func (p) Menus() []system.SysMenu {
 func (p) InitServices(ctx plugin.InitContext) error {
 	return nil
 }
-func (p) RegisterRoute(g *gin.Engine, privatePlugin *gin.RouterGroup) {
+func (p) RegisterRoute(g *gin.RouterGroup) {
 	g.POST("/note", create)
 	g.DELETE("/note/:id", del)
 	g.GET("/note/list", list)

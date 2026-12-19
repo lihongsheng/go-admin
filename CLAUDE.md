@@ -138,8 +138,8 @@ server/
 │   ├── metrics.go   #   Prometheus HTTP 指标
 │   └── trace.go     #   OpenTelemetry trace 注入日志
 ├── router/          # 路由注册
-│   ├── system.go    #   /api/v1/system/*（需 JWTAuth + CasbinAuth）
-│   ├── plugin.go    #   /api/plugin/* + 插件自身路由
+│   ├── system.go    #   /private/v1/system/*（需 JWTAuth + CasbinAuth）
+│   ├── plugin.go    #   /private/v1/plugin/* + 插件自身路由
 │   └── install.go   #   /install/*（无鉴权）
 ├── initialize/      # 启动期初始化
 │   ├── service.go   #   依赖注入装配（核心：InitDBServices）
@@ -223,7 +223,7 @@ web/src/
 - `Models()` — 参与 AutoMigrate 的 Model 列表
 - `Menus()` — 注入菜单树（含 catalog/menu/button；按 `Name` 幂等 upsert），API 规则通过 `ApiRules` 字段注入
 - `InitServices(ctx InitContext)` — 初始化插件服务
-- `RegisterRoute(g *gin.Engine, privatePlugin *gin.RouterGroup)` — 注册自身路由
+- `RegisterRoute(g *gin.RouterGroup)` — 在已鉴权的 `/private/v1/plugin/<插件名>` 下注册相对路径
 - `SeedTable(db)` — 首次安装时的种子数据（仅目标表为空时执行）
 
 **插件生命周期：**
@@ -249,9 +249,10 @@ Request → Recovery → OTel(可选) → Trace → Metrics(可选) → Cors →
 - `/metrics` — Prometheus 指标端点，InstallGuard 之前
 - `/uploads/*` — 静态文件，长缓存
 - `/install/*` — 安装向导，无鉴权
-- `/api/v1/base/*` — 登录/验证码/上传，仅需 JWTAuth
-- `/api/v1/system/*` — 系统管理，需 JWTAuth + CasbinAuth
-- `/api/plugin/*` — 插件列表，需 JWTAuth + CasbinAuth
+- `/api/v1/base/login`、`/api/v1/base/captcha` — 公开登录和验证码，保留安装检查
+- `/private/v1/base/*` — 当前用户、菜单、登出、上传及系统类型，需 JWTAuth
+- `/private/v1/system/*` — 系统管理，需 JWTAuth + CasbinAuth
+- `/private/v1/plugin/*` — 插件列表和插件业务，需 JWTAuth + CasbinAuth
 
 ### 可观测性
 

@@ -25,7 +25,7 @@ var (
 // @Param        body  body      dtoSys.UserCreateReq  true  "用户信息"
 // @Success      200   {object}  response.Body{data=modelSys.SysUser}
 // @Security     BearerAuth
-// @Router       /api/v1/system/user [post]
+// @Router       /private/v1/system/user [post]
 func UserCreate(c *gin.Context) {
 	var req dtoSys.UserCreateReq
 	if err := c.ShouldBindJSON(&req); err != nil {
@@ -63,7 +63,7 @@ func UserCreate(c *gin.Context) {
 // @Param        body  body      dtoSys.UserUpdateReq  true  "用户信息"
 // @Success      200   {object}  response.Body
 // @Security     BearerAuth
-// @Router       /api/v1/system/user [put]
+// @Router       /private/v1/system/user [put]
 func UserUpdate(c *gin.Context) {
 	var req dtoSys.UserUpdateReq
 	if err := c.ShouldBindJSON(&req); err != nil {
@@ -93,7 +93,7 @@ func UserUpdate(c *gin.Context) {
 // @Param        id   path      int  true  "用户ID"
 // @Success      200  {object}  response.Body
 // @Security     BearerAuth
-// @Router       /api/v1/system/user/{id} [delete]
+// @Router       /private/v1/system/user/{id} [delete]
 func UserDelete(c *gin.Context) {
 	id, ok := parseID(c)
 	if !ok {
@@ -117,7 +117,7 @@ func UserDelete(c *gin.Context) {
 // @Security     BearerAuth
 // @Param        system_type  query  int  false  "系统类型（0 平台，1 商户，2 代理）"
 // @Param        mch_id       query  int  false  "商户 ID"
-// @Router       /api/v1/system/user/list [get]
+// @Router       /private/v1/system/user/list [get]
 func UserList(c *gin.Context) {
 	var req dtoSys.UserListReq
 	if err := c.ShouldBindQuery(&req); err != nil {

@@ -7,7 +7,7 @@
 //   - 把每个插件的 Models() 注册到 installer，参与在线初始化与启动期增量迁移
 //   - 把每个插件的 Apis() / Menus() 在启动时按 (path,method) / (name) 做幂等 upsert
 //   - SeedTable(db) 仅在「插件目标表当前为空」时执行，避免重复写入
-//   - RegisterRoute(g) 挂到 /api/v1/plugin/<name>
+//   - RegisterRoute(g) 挂到 /private/v1/plugin/<name>
 //
 // 菜单设计：
 //
@@ -48,7 +48,7 @@ type Plugin interface {
 	Models() []interface{}                                       // 参与 AutoMigrate 的 Model
 	Menus() []system.SysMenu                                     // 注入菜单树（含 catalog/menu/button；按 Name 幂等）；API 规则通过菜单 ApiRules 字段注入
 	InitServices(ctx InitContext) error                          // 初始化插件自身服务层（在 SyncOnBoot 之后、RegisterRoute 之前调用）
-	RegisterRoute(g *gin.Engine, privatePlugin *gin.RouterGroup) // 注册自身路由（已在 /api/v1/plugin/<name> 下）
+	RegisterRoute(g *gin.RouterGroup) // 仅传入已启用 JWT 和 Casbin 的插件专属路由组
 	SeedTable(db *gorm.DB) error                                 // 插件自身业务表的初始数据；仅在目标表为空时调用
 }
 

@@ -19,7 +19,7 @@ const maxUploadSize = 10 << 20 // 10 MB
 // @Param        file  formData  file  true  "上传文件（最大 10MB）"
 // @Success      200   {object}  response.Body{data=object{url=string,name=string}}
 // @Security     BearerAuth
-// @Router       /api/v1/base/upload [post]
+// @Router       /private/v1/base/upload [post]
 func Upload(c *gin.Context) {
 	file, err := c.FormFile("file")
 	if err != nil {

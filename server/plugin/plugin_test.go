@@ -43,11 +43,11 @@ func TestSyncPlatformMenuPolicies(t *testing.T) {
 		Name: "目录", Type: system.MenuTypeCatalog,
 		Children: []system.SysMenu{{
 			Name: "笔记", Type: system.MenuTypeMenu,
-			ApiRules: `[{"path":"/notes","method":"GET"}]`,
+			ApiRules: `[{"path":"/private/v1/plugin/test/notes","method":"GET"}]`,
 			Children: []system.SysMenu{
-				{Name: "新增", Type: system.MenuTypeButton, ApiRules: `[{"path":"/notes","method":"POST"}]`},
+				{Name: "新增", Type: system.MenuTypeButton, ApiRules: `[{"path":"/private/v1/plugin/test/notes","method":"POST"}]`},
 				{Name: "商户删除", Type: system.MenuTypeButton, SystemType: enum.SystemTypeMch,
-					ApiRules: `[{"path":"/notes/:id","method":"DELETE"}]`},
+					ApiRules: `[{"path":"/private/v1/plugin/test/notes/:id","method":"DELETE"}]`},
 			},
 		}},
 	}}}
@@ -60,9 +60,9 @@ func TestSyncPlatformMenuPolicies(t *testing.T) {
 			method, path string
 			want         bool
 		}{
-			{"GET", "/notes", attach},
-			{"POST", "/notes", attach},
-			{"DELETE", "/notes/1", false},
+			{"GET", "/private/v1/plugin/test/notes", attach},
+			{"POST", "/private/v1/plugin/test/notes", attach},
+			{"DELETE", "/private/v1/plugin/test/notes/1", false},
 		} {
 			got, err := casbin.Enforce(super.ID, tc.path, tc.method)
 			if err != nil || got != tc.want {

@@ -33,10 +33,10 @@ observability:
 
 ```bash
 # 自定义 trace_id
-curl -H "X-Trace-Id: your-custom-trace-id" http://localhost:8989/api/v1/...
+curl -H "X-Trace-Id: your-custom-trace-id" http://localhost:8989/private/v1/...
 
 # 或使用 W3C Trace Context (与 OpenTelemetry 兼容)
-curl -H "traceparent: 00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01" http://localhost:8989/api/v1/...
+curl -H "traceparent: 00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01" http://localhost:8989/private/v1/...
 ```
 
 ### 2. 在 Handler 中获取 Trace ID
@@ -108,7 +108,7 @@ X-Request-Id: def456...
   "trace_id": "abc123-def456-ghi789",
   "request_id": "jkl012-mno345-pqr678",
   "method": "GET",
-  "path": "/api/v1/users",
+  "path": "/private/v1/system/user/list",
   "status": 200,
   "cost": 0.001234,
   "ip": "127.0.0.1"

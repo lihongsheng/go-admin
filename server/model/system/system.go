@@ -4,7 +4,7 @@
 //
 //  1. RBAC 模型：用户(SysUser) ←多对多→ 角色(SysRole) ←多对多→ 菜单(SysMenu)
 //     Casbin 负责 API 级别鉴权，策略存储在 casbin_rule 表（由 gorm-adapter 自动建表）。
-//     casbin_rule 中 p 策略格式：p(role_id, /api/path, method)
+//     casbin_rule 中 p 策略格式：p(role_id, /private/v1/system/user/list, method)
 //     casbin_rule 中 g 策略格式：g(user_id, role_id)
 //
 //  2. 菜单树设计：SysMenu 采用单表自引用树，通过 type 字段区分节点类型：
@@ -100,7 +100,7 @@ type SysMenu struct {
   KeepAlive  bool            `gorm:"default:false"                          json:"keep_alive"`         // 是否缓存页面
   Children   []SysMenu       `gorm:"-"                                      json:"children,omitempty"` // 虚拟字段，仅用于 JSON 序列化时组装树
   SystemType enum.SystemType `gorm:"default:0"   json:"system_type"`                                   // 商户ID, 平台默认为0
-  ApiRules   string          `gorm:"type:text"                              json:"api_rules"`          // JSON 数组：[{"path":"/api/...","method":"GET"},...]
+  ApiRules   string          `gorm:"type:text"                              json:"api_rules"`          // JSON 数组：[{"path":"/private/v1/...","method":"GET"},...]
 }
 
 
