@@ -2,6 +2,10 @@
 package install
 
 import (
+	"errors"
+	"strings"
+	"unicode/utf8"
+
 	"github.com/lihongsheng/go-admin/server/config"
 	"github.com/lihongsheng/go-admin/server/core/installer"
 )
@@ -25,8 +29,29 @@ type CheckDBResp struct {
 
 // InitReq 安装请求（同步 / SSE 公用）
 type InitReq struct {
-	DB    config.DB           `json:"db"    binding:"required"`
-	Admin installer.AdminSeed `json:"admin" binding:"required"`
+	UseExisting bool                `json:"use_existing"` // 仅接入已安装的库，Admin 用于验证原平台超级管理员
+	DB          config.DB           `json:"db"    binding:"required"`
+	Admin       installer.AdminSeed `json:"admin"`
+}
+
+// ValidateAdmin 接入已有系统与登录一样，提交原凭据，不套用新账号的长度规则。
+func (r InitReq) ValidateAdmin() error {
+	if strings.TrimSpace(r.Admin.Username) == "" || r.Admin.Password == "" {
+		return errors.New("请输入管理员用户名和密码")
+	}
+	if r.UseExisting {
+		return nil
+	}
+	if strings.TrimSpace(r.Admin.Username) != r.Admin.Username || strings.TrimSpace(r.Admin.Password) == "" {
+		return errors.New("新账号首尾不能有空格，密码不能全为空格")
+	}
+	if n := utf8.RuneCountInString(r.Admin.Username); n < 3 || n > 32 {
+		return errors.New("新管理员用户名长度应为 3 到 32 个字符")
+	}
+	if n := utf8.RuneCountInString(r.Admin.Password); n < 6 || n > 64 || len(r.Admin.Password) > 72 {
+		return errors.New("新管理员密码长度应为 6 到 64 个字符，且不能超过 72 字节")
+	}
+	return nil
 }
 
 // InitResp 安装结果

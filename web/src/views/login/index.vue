@@ -44,7 +44,7 @@ import { useUserStore } from '@/store/modules/user'
 const router = useRouter()
 const userStore = useUserStore()
 
-const form = reactive({ username: 'admin', password: '', captcha_id: '', captcha_code: '' })
+const form = reactive({ username: '', password: '', captcha_id: '', captcha_code: '' })
 const captchaB64 = ref('')
 const loading = ref(false)
 

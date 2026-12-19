@@ -26,10 +26,10 @@
 - JWT Token 携带 `mch_id` 和 `system_type`，前端/后端可据此做展示与鉴权区分
 
 **安装流程初始化（`core/installer/installer.go`）：**
-1. 创建平台超级管理员角色 + 平台管理员用户（`MchID=0, SystemType=Platform`）
+1. 创建平台超级管理员角色，仅创建向导中由用户填写的平台管理员账号（`MchID=0, SystemType=Platform`）
 2. 创建平台菜单树（`SystemType=Platform`）
 3. 创建默认商户（`Merchant` 表）
-4. 创建商户管理员角色 + 商户管理员用户（`MchID=merchant.ID, SystemType=Mch`）
+4. 创建商户管理员角色（`MchID=merchant.ID, SystemType=Mch`），不自动创建商户登录账号
 5. 创建商户菜单树（`SystemType=Mch`，仅用户管理 + 角色管理 + Dashboard）
 6. 写入 Casbin 策略：平台角色绑定平台菜单 API，商户角色绑定商户菜单 API
 
